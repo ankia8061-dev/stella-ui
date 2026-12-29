@@ -1,0 +1,29 @@
+{
+  "title": "stella-dtc-store · 跨境独立站视觉锚点选稿台",
+  "candidates": [
+    {
+      "source": "kinetix-ergo.html",
+      "name": "锚点 01 · 拉丝金属暗房（KINETIX 工学椅）",
+      "concept": "黑白工业风 + 悬浮 3 步选椅问答抽屉 + K3/K7 系列 Tab + VS 传统办公椅 4 维对比",
+      "palette": ["#FFFFFF", "#0D0D0F", "#F5F5F7"],
+      "typography": "Montserrat · 等宽参数",
+      "traits": "拉丝暗房 · 选品问答 · VS 传统对比"
+    },
+    {
+      "source": "aqualab-ro.html",
+      "name": "锚点 02 · 净水医研纯净蓝（AQUALAB 净水）",
+      "concept": "纯白 + 医研纯净蓝 + 本地水质痛点自查 + 单次/滤芯订阅省 10% 实时计价",
+      "palette": ["#FFFFFF", "#036AFF", "#F4F7FA"],
+      "typography": "Montserrat · SF Mono",
+      "traits": "医研纯净蓝 · 水质自查 · 订阅切换"
+    },
+    {
+      "source": "milo-atelier.html",
+      "name": "锚点 03 · 暖燕麦与深焙陶土（MILO ATELIER）",
+      "concept": "暖燕麦纸色 + 深咖啡棕 + 手作与照护双轨叙事 + 尺寸/心跳配件可视化定制单",
+      "palette": ["#F4F2EC", "#391B0B", "#A97655"],
+      "typography": "Newsreader Italic · Instrument Sans",
+      "traits": "暖燕麦纸 · 全出血实拍 · 审图委托单"
+    }
+  ]
+}

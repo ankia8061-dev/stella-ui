@@ -1,0 +1,29 @@
+{
+  "title": "StellaUI 实测样板 · 多方向选稿工作台",
+  "candidates": [
+    {
+      "source": "atelier-bakery.html",
+      "name": "方向 01 · 手作酸种面包预订",
+      "concept": "暖麦色与焦糖棕，1大+3小非均分排布（Rule 9），可视化烤炉时段与切片直选（Rule 5），处境化文案（Rule 12）",
+      "palette": ["#F6F1E7", "#2B2118", "#9C4A1A"],
+      "typography": "宋体 / 无衬线混排",
+      "traits": "暖麦色底 · 实拍主图 · 直选控件"
+    },
+    {
+      "source": "cinema-stub.html",
+      "name": "方向 02 · 独立艺术影院票根",
+      "concept": "真实纸质撕票缺口与条形码隐喻（Rule 10），单屏唯一主按钮（Rule 6），亲密性间距节奏（Rule 17）",
+      "palette": ["#F4F0E8", "#1B1917", "#663B2E"],
+      "typography": "无衬线 · 等宽票号",
+      "traits": "纸质票根 · 虚线撕口 · 单一主动作"
+    },
+    {
+      "source": "studio-ledger.html",
+      "name": "方向 03 · 工作室月度收支账本",
+      "concept": "冷纸白+炭黑大号数字去渐变（Rule 13），横向比例条表达结构（Rule 3），1px 细线不框套框（Rule 8、11）",
+      "palette": ["#F5F5F3", "#151618", "#2E5A44"],
+      "typography": "系统无衬线 · 等宽金额",
+      "traits": "去渐变发光 · 比例条 · 细线账本"
+    }
+  ]
+}

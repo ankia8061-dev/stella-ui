@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#181918">
+<title>海岸慢车 · 幕间影院选座</title>
+<style>
+  :root {
+    color-scheme:dark;
+    --room:#181918;
+    --light:#f6f2e9;
+    --muted:#aba9a3;
+    --accent:#ff6144;
+    --ticket:#f1ebda;
+    --ink:#1e201f;
+    --mono:"SFMono-Regular","Liberation Mono",Consolas,monospace;
+  }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--room); color:var(--light); font:15px/1.5 "Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif; -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums }
+  h1,h2,p,figure { margin:0 }
+  button { border:0; background:none; color:inherit; padding:0; font:inherit; cursor:pointer; border-radius:0; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+  button:focus-visible { outline:2px solid var(--light); outline-offset:2px }
+  svg { display:block; flex:none }
+  .icon { fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.65 }
+  .mast,.title,.sessions,.keys,.keys span,.seat-line,.details p,.ticket-seat,.admit,.modal-head { display:flex; align-items:center }
+  .mast, .title, .details p, .ticket-seat, .modal-head { justify-content:space-between }
+  .mast, main { margin:auto; width:min(85%,1120px) }
+  .mast { height:83px; border-bottom:1px solid #393a36 }
+  .brand { display:flex; align-items:center; gap:12px; font-size:21px; font-weight:650; letter-spacing:.09em }
+  .brand svg { color:var(--accent) }
+  .address, .date { display:flex; gap:8px; align-items:center; font-size:14px; font-weight:400; color:#c4c2bc }
+  .address { color:var(--muted) }
+  main { display:grid; grid-template-columns:minmax(0,1fr) min(33%,365px); column-gap:9%; align-items:center; padding:clamp(36px,6.1vh,76px) 0 54px }
+  .title { align-items:center }
+  h1 { font-size:clamp(36px,3.4vw,46px); font-weight:620; line-height:1.22; letter-spacing:.045em }
+  .meta { display:flex; align-items:center; margin-top:9px; font-size:14px; color:var(--muted) }
+  .meta span + span::before { content:''; height:11px; display:inline-block; border-left:1px solid #555652; margin:0 14px; vertical-align:middle }
+  .sessions { margin-top:30px; border-bottom:1px solid #464744 }
+  .sessions button { flex:1; display:flex; gap:13px; align-items:baseline; justify-content:center; padding:10px 0 15px; font-size:22px; line-height:1.2; font-weight:500; letter-spacing:.01em; position:relative; color:#d6d4ce }
+  .sessions small { font-size:14px; color:var(--muted); font-weight:400 }
+  .sessions [aria-pressed="true"], .sessions [aria-pressed="true"] small { color:var(--accent) }
+  .sessions [aria-pressed="true"]::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:currentColor }
+  .room { margin-top:38px }
+  .screen { text-align:center; font-size:13px; letter-spacing:.16em; color:#bbb9b1; margin-bottom:20px }
+  .screen svg { width:76%; height:22px; margin:auto auto -3px }
+  .seats { max-width:573px; margin:auto }
+  .seat-line { justify-content:center; line-height:1; margin:auto }
+  .seat-line::before, .seat-line::after { content:attr(data-row); flex:0 0 28px; font:12px/1 var(--mono); color:#93938e; text-align:center }
+  .seat-line::before { margin-right:10px }
+  .seat-line::after { margin-left:10px }
+  .seat { flex:1; display:grid; place-items:center; height:40px; min-width:0; color:#bbbcb6; position:relative }
+  .seat:nth-child(3), .seat:nth-child(7) { margin-right:4.4% }
+  .seat svg { width:71%; max-width:31px; overflow:visible }
+  .chair { fill:none; stroke:currentColor; stroke-width:1.55; stroke-linejoin:round; stroke-linecap:round }
+  .chair .tick { display:none }
+  .taken { color:#494b48; cursor:default }
+  .chosen { color:var(--accent) }
+  .chosen .chair, .taken .chair { fill:currentColor }
+  .chosen .chair .tick { display:block; stroke:var(--room); stroke-width:2.3 }
+  .chosen .chair .arm, .taken .chair .arm { stroke:var(--room); stroke-width:1.2 }
+  .seat:focus-visible { outline-offset:-2px }
+  .keys { justify-content:center; gap:32px; margin-top:25px; color:#bfbbb4; font-size:13px }
+  .keys span { gap:8px }
+  .keys svg { width:20px }
+  .keys .available { color:#bbbcb6 }
+  .receipt { width:100%; max-width:420px; margin:auto }
+  .ticket { color:var(--ink); background:var(--ticket); border-radius:3px; position:relative; overflow:hidden; --pad:27px }
+  .poster { width:100%; aspect-ratio:2; display:block }
+  .paper { position:absolute; inset:0; width:100%; height:100%; opacity:.11; mix-blend-mode:multiply; pointer-events:none }
+  .details { padding:23px var(--pad) 0 }
+  .details h2 { font-size:26px; font-weight:700; letter-spacing:.05em; line-height:1.25 }
+  .details p { margin-top:9px; font-size:14px; font-weight:450; color:#49473e; gap:3px }
+  .admit { justify-content:space-between; align-items:baseline }
+  #fee { font-size:21px; line-height:1; font-weight:520; letter-spacing:-.03em }
+  .ticket-seat { margin-top:22px; padding:21px 0 25px; border-top:1px solid #aca797; gap:4px }
+  .ticket-seat span { display:flex; align-items:baseline; gap:5px; font-size:14px; font-weight:600 }
+  .ticket-seat b { font-size:clamp(37px,3.9vw,52px); line-height:1; letter-spacing:-.052em; font-weight:650 }
+  #seatGroup[data-empty] span:not(:first-child) b { color:#887e6c }
+  .tear { position:relative; display:flex; height:1px; align-items:center; justify-content:space-between }
+  .tear::before, .tear::after { content:""; width:24px; height:24px; border-radius:50%; background:var(--room); margin-inline:-12px }
+  .tear svg { flex:1; height:1px; margin-inline:7px; width:0 }
+  .code { padding:23px var(--pad) 18px }
+  .imprint { display:grid; align-items:center }
+  .imprint > * { grid-area:1/1 }
+  #changeNotice { font-size:13px; text-align:center; color:#663b2e }
+  .code svg { width:100%; height:44px; fill:currentColor }
+  .serial { display:flex; align-items:center; justify-content:space-between; margin-top:8px; font:11px/1.3 var(--mono); letter-spacing:.11em }
+  .serial span:first-child { font:600 11px/1.3 "PingFang SC","Microsoft YaHei",sans-serif; letter-spacing:.17em }
+  .primary { width:100%; color:#211a16; background:var(--accent); padding:16px 0; margin-top:22px; font-size:17px; letter-spacing:.065em; font-weight:650; border-radius:3px }
+  .primary:disabled { color:#b9b8af; background:#3c3e3a; cursor:default }
+  #preview { background:var(--room); color:var(--light); width:min(428px,94%); padding:22px 28px 26px; border:0; border-radius:4px; max-height:94dvh }
+  #preview::backdrop { background:rgba(0,0,0,.76) }
+  .modal-head { margin-bottom:18px; font-size:14px; color:#cecbc3 }
+  .modal-head button { padding:8px; margin:-8px }
+  #preview .ticket { width:100% }
+  body:has(dialog[open]) { overflow:hidden }
+  body:has(dialog[open]) #confirm { visibility:hidden }
+  @media(hover:hover) {
+    .seat:not(:disabled):not(.chosen):hover { color:var(--accent) }
+    .seat:not(:disabled):not(.chosen):hover .chair { fill:#693a2f }
+    .primary:enabled:hover { background:#ff775f }
+    .sessions button[aria-pressed="false"]:hover { color:white }
+  }
+  @media(max-width:1110px) {
+    main,.mast { width:90% }
+    main { grid-template-columns:minmax(0,1fr) 34%; column-gap:6% }
+    .ticket { --pad:20px }
+    .seat { height:37px }
+    .sessions { margin-top:22px }
+    .room { margin-top:32px }
+    .details p { font-size:13px }
+    .date { font-size:13px }
+    .keys { margin-top:21px }
+  }
+  @media(max-width:940px) {
+    main { grid-template-columns:minmax(0,1fr) 300px; column-gap:4% }
+    .mast, main { width:93% }
+    .mast { height:74px }
+    .receipt { min-width:0 }
+    .sessions button { font-size:19px; gap:8px }
+    .seat { height:35px }
+    .seat svg { width:80% }
+    .seat-line::before,.seat-line::after { flex-basis:20px; margin-inline:0 }
+    .keys { gap:22px }
+    .ticket { --pad:19px }
+    .room { margin-top:27px }
+    .date svg { display:none }
+    .meta { font-size:13px }
+    .ticket-seat { margin-top:18px; padding:18px 0 20px }
+  }
+  @media(max-width:770px) {
+    main,.mast { width:min(90%,530px) }
+    .mast { height:68px }
+    main { display:block; padding:24px 0 35px }
+    .receipt { margin-top:31px; max-width:none }
+    h1 { font-size:32px }
+    .brand { font-size:18px; gap:8px }
+    .brand svg { width:31px }
+    .address,.date { font-size:13px; gap:5px }
+    .room { margin-top:24px }
+    .screen svg { height:17px }
+    .screen { margin-bottom:14px; font-size:12px }
+    .seat { height:36px }
+    .seat svg { width:81%; max-width:28px }
+    .seat-line::before,.seat-line::after { font-size:11px }
+    .keys { margin-top:17px; gap:26px }
+    .ticket { display:grid; grid-template-columns:34% 1fr; --pad:19px }
+    .poster { height:100%; width:100%; min-height:0; aspect-ratio:auto }
+    .details { padding:18px var(--pad) 0 }
+    .details h2 { font-size:21px }
+    #fee { font-size:18px }
+    .details p { margin-top:5px; font-size:12px }
+    .ticket-seat { padding:13px 0 18px; margin-top:12px }
+    .ticket-seat b { font-size:31px }
+    .ticket-seat span { font-size:12px; gap:3px }
+    .tear,.code { grid-column:1/-1 }
+    .tear::before,.tear::after { width:18px; height:18px; margin-inline:-9px }
+    .code { padding:15px var(--pad) 12px }
+    .code svg { height:30px }
+    .serial { margin-top:6px; font-size:10px }
+    .serial span:first-child { font-size:10px }
+    .primary { margin-top:15px; padding:14px 0; font-size:16px }
+    #preview { width:min(97%,500px); padding:17px 12px }
+  }
+  @media(max-width:480px) {
+    main,.mast { width:calc(100% - 36px) }
+    .mast { height:60px }
+    .address { font-size:12px }
+    .address svg { width:15px }
+    main { padding:19px 0 24px }
+    .title { align-items:flex-start }
+    .date { margin-top:8px; font-size:12px }
+    .meta { margin-top:5px; font-size:12px }
+    .meta span + span::before { margin:0 9px; height:9px }
+    h1 { font-size:28px }
+    .sessions { margin-top:14px }
+    .sessions button { font-size:18px; padding:9px 0 12px; gap:7px }
+    .sessions small { font-size:12px }
+    .room { margin-top:18px }
+    .screen { margin-bottom:10px; font-size:11px }
+    .screen svg { width:85%; height:15px }
+    .seat { height:31px }
+    .seat svg { width:85% }
+    .seat-line::before,.seat-line::after { flex-basis:16px; font-size:10px }
+    .seat:nth-child(3), .seat:nth-child(7) { margin-right:3% }
+    .keys { margin-top:12px; font-size:12px }
+    .keys span { gap:6px }
+    .keys svg { width:17px }
+    .receipt { margin-top:22px }
+    .ticket { grid-template-columns:32% 1fr; --pad:14px }
+    .details { padding-top:14px }
+    .details h2 { font-size:19px }
+    .details p { font-size:11px; margin-top:4px }
+    .ticket-seat { padding:11px 0 14px; margin-top:10px }
+    .ticket-seat b { font-size:28px }
+    .ticket-seat span { font-size:11px }
+    .code { padding:13px 17px 10px }
+    .code svg { height:26px }
+    .serial { margin-top:4px; letter-spacing:.08em }
+    .primary { margin-top:14px; padding:13px 0 }
+  }
+  @media(max-width:355px) {
+    main,.mast { width:calc(100% - 24px) }
+    .ticket { --pad:10px; grid-template-columns:29% 1fr }
+    .ticket-seat b { font-size:24px }
+    .details p { font-size:10px }
+    .date { font-size:11px }
+    .sessions button { font-size:16px }
+  }
+  @media print {
+    @page { margin:1cm }
+    :root { --room:white }
+    body { background:white; color:black; -webkit-print-color-adjust:exact; print-color-adjust:exact }
+    .mast, main, #preview button { display:none }
+    #preview[open] { display:block; position:static; overflow:visible; width:390px; padding:15px; color:black; background:white; margin:0 auto }
+    #preview::backdrop { background:none }
+    .modal-head { color:black }
+  }
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="brand">
+    <svg width="39" height="33" viewBox="0 0 40 34" fill="currentColor" aria-hidden="true">
+      <path d="M0 4 16 0v34L0 30zM19 0l8 3v28l-8 3zm11 4 10 3v20l-10 3z"/>
+      <path d="M5 8h4v3H5zm0 7h4v3H5zm0 7h4v3H5z" fill="#181918"/>
+    </svg>幕间影院
+  </div>
+  <div class="address"><svg width="18" height="18" viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>上海 · 永福路 27 号</div>
+</header>
+<main>
+  <section aria-label="选场次与座位">
+    <div class="title">
+      <h1>海岸慢车</h1>
+      <span class="date"><svg width="18" height="18" viewBox="0 0 24 24" class="icon" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M7.5 3v4m9-4v4"/></svg><span id="date"></span></span>
+    </div>
+    <p class="meta"><span>剧情</span><span>108 分钟</span><span>国语 · 中文字幕</span></p>
+    <div class="sessions" role="group" aria-label="放映场次"></div>
+    <div class="room">
+      <div class="screen">
+        <svg viewBox="0 0 480 22" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M1 17Q240 -16 479 17L479 20Q240 -6 1 20Z" fill="#989992"/>
+        </svg>
+        <span id="hall"></span> 号厅 · 银幕
+      </div>
+      <div class="seats" role="group" aria-label="座位图"></div>
+      <div class="keys" aria-hidden="true"></div>
+    </div>
+  </section>
+  <section class="receipt" aria-label="电影票根">
+    <article class="ticket" aria-label="电影票">
+      <svg class="poster" viewBox="0 0 720 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="海岸慢车海报，落日下的一列火车驶过海边">
+        <defs>
+          <filter id="noise" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency=".76" numOctaves="3" stitchTiles="stitch"/>
+            <feColorMatrix type="saturate" values="0"/>
+          </filter>
+          <filter id="rough" x="-2%" y="-5%" width="104%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency=".13" numOctaves="4" result="grain"/>
+            <feDisplacementMap in="SourceGraphic" in2="grain" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+          <pattern id="windows" patternUnits="userSpaceOnUse" width="21" height="21" x="1" y="0">
+            <rect x="2" y="1" width="15" height="13" fill="#ffe0a0" rx="1.3"/>
+            <path d="M10 1v13" stroke="#342f26" stroke-width="1.2"/>
+          </pattern>
+          <g id="car">
+            <rect width="163" height="44" rx="5" y="-7" fill="#172426"/>
+            <path d="M-1 19h164v4H-1z" fill="#bf5135"/>
+            <path d="M8 1h7v13H8zM148 1h7v13h-7z" fill="#ffc985"/>
+            <path d="M21 0h122v15H21Z" fill="url(#windows)"/>
+            <path d="M20-7v-4h42v4m48 0v-4h23v4M0 10h-6v18h6m12 4h29v11H12zm112 0h26v11h-26z" fill="#152022"/>
+            <path d="M4-2h15v32H4zM144-2h15v32h-15z" fill="none" stroke="#83604c"/>
+          </g>
+        </defs>
+        <path fill="#ed6944" d="M0 0h720v360H0z"/>
+        <circle cx="423" cy="145" r="109" fill="#ffe3a0"/>
+        <g filter="url(#rough)">
+          <path fill="#f8a167" d="m0 83 87-13 27 3 32-6 24 1 15-5 69 5-48 5-56 2-21 7zm573-28 37-8 29-2 32-6 54-7v9zm-404 67 57-10 42-2 62-2-65 8z"/>
+          <path fill="#ffb36d" d="m73 100 61-6 55 1 26-4h47l45 1-94 5zm405-17 61-3 23-4 67-2 37-2-57 5-71 6z"/>
+          <path fill="#c95439" d="m-2 130 86-27 58 24 53 14 40-6 45 11 48 5 35 19 42 3 36 6 82-27 67-19 74 2 60-20v103H-2Z"/>
+          <path fill="#834035" d="m-3 119 59 15 59-4 45 20 26 1 24 13 39 7 47-1 84 29 62-10 38-20 29-6 32-9 21-18 43-12 43 5 47-31 36-6v131H-3Z"/>
+          <path fill="#343938" d="m-6 126 38 12 22 14 42 2 36 18 29 21 72 10 34 4 47 12 83 1 49-9 52-24 15-9 19-1 17-9 24-5 54-11 55-20 16-2 26-19 21-3v139H-6Z"/>
+        </g>
+        <path fill="#d06340" d="M0 209h720v92H0z"/>
+        <path stroke="#feab69" stroke-width="2" d="M87 213h368m46 0h86m-176 6h52m-207-1h92m137 9h155m-436-2h87m12 3h19m59 7h135m-304 3h85m-221 4h82m452-20h41M416 244h200"/>
+        <path stroke="#ffe09d" stroke-width="3" d="M343 211h116m-96 5h103m-76 5h52m-86 4h77m14 3h27m-118 5h91m-27 5h43m-83 2h16m-48 6h110"/>
+        <path d="M0 141 23 153 80 164 116 191 159 198 219 214 286 225H0zm512 75 33-9 29-13 51-4 68-40 38-4v71Z" fill="#202b2b" filter="url(#rough)"/>
+        <g stroke="#342c26" fill="none" stroke-linecap="round">
+          <path stroke-width="3" d="M238 71q8-4 17 3 6-10 19-11m9 26q5-3 11 2 4-7 10-7m-93 0q4-2 8 2l8-6"/>
+          <path stroke-width="2" d="M-5 55Q146 127 340 139T730 97M-5 90Q107 123 320 150T730 118M0 146Q175 180 340 175T720 156"/>
+          <path stroke-width="4" d="M121 65v225m-27-205h70m-67 18h60M594 107v173m-22-146h45M71 119h108m-47 0-12 25-19-25m481 17 12 21 14-21"/>
+          <path stroke-width="6" d="M106 80v5m30-4v4m17-5v5m-44 12v6m32-6v6m443 25v5m20-5v5"/>
+        </g>
+        <g transform="translate(-52 247)">
+          <use href="#car"/>
+          <use href="#car" x="167"/>
+          <use href="#car" x="334"/>
+          <path d="M457-10l-22-15 13-8h-25m12 8 7 13m-33 2 26-15" stroke="#182526" stroke-width="2" fill="none"/>
+          <path fill="#172426" d="M497 8h8V-7h122q12 0 18 8l10 15v18l-6 6H503v-12h-6Z"/>
+          <path d="M505 19h149v4H505Z" fill="#bf5135"/>
+          <path d="M516 0h82v14h-82Z" fill="url(#windows)"/>
+          <path d="M605 1h7v13h-7zm16 0h15l9 13h-24Z" fill="#ffe1a2"/>
+          <path d="M649 24h6v6h-6Z" fill="#fff4be"/>
+        </g>
+        <path fill="#142124" d="M0 284h720v76H0z"/>
+        <path stroke="#9a5339" stroke-width="2" d="M22 291h680M0 296h720"/>
+        <path fill="#0c181b" d="m-6 272 27-16 12 7 10-15 4 18 19-8 22 23 34 12 40 8 44 21 60 4 26 19 78-8 58 9 73-11 21-20 52-6 27-29 24 2 31-31 7-26 12 19 22-8 30-6v136H-5Z" filter="url(#rough)"/>
+        <path d="M640 303q27-89 25-104m-21 102q12-56 58-108m-39 100q5-44 52-70m-23 46q-1-49 19-86M37 291q-7-59-22-77m39 78q-11-51 5-74M29 285q-6-26-33-46" stroke="#0b171a" stroke-width="4" fill="none"/>
+        <rect width="100%" height="100%" filter="url(#noise)" opacity=".38" style="mix-blend-mode:overlay"/>
+      </svg>
+      <div class="details">
+        <div class="admit"><h2>海岸慢车</h2><strong id="fee"></strong></div>
+        <p><span id="ticketDate"></span><span id="runtime"></span></p>
+        <div class="ticket-seat" id="seatGroup" aria-live="polite" aria-atomic="true"></div>
+      </div>
+      <div class="tear" aria-hidden="true"><svg><path d="M0 .5H500" fill="none" stroke="#847e72" stroke-dasharray="6 5"/></svg></div>
+      <div class="code">
+        <div class="imprint">
+          <svg id="barcode" viewBox="0 0 200 36" preserveAspectRatio="none" role="img" aria-label="模拟票根条形码"></svg>
+          <span id="changeNotice" role="status"></span>
+        </div>
+        <div class="serial"><span>幕间影院</span><span id="serial"></span></div>
+      </div>
+      <svg class="paper" aria-hidden="true"><rect width="100%" height="100%" filter="url(#noise)"/></svg>
+    </article>
+    <button id="confirm" class="primary">确认选座</button>
+  </section>
+</main>
+<dialog id="preview" aria-label="电影票预览">
+  <div class="modal-head">
+    <span>模拟票根，不可入场</span>
+    <button id="close" aria-label="返回选座"><svg viewBox="0 0 24 24" width="22" height="22" class="icon" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+  </div>
+  <button class="primary" id="print">打印票根</button>
+</dialog>
+<script>
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const pad = n => String(n).padStart(2, '0');
+  const day = new Date();
+  day.setDate(day.getDate() + 1);
+  const date = (day.getMonth()+1) + ' 月 ' + day.getDate() + ' 日';
+  $('#date').textContent = '明天 · ' + date;
+  $('#ticketDate').textContent = date + ' 周' + '日一二三四五六'[day.getDay()];
+  const shows = [
+    {time:'14:00', price:38, hall:2, sold:[13,17,23,24,35,36,44,45,47,54,58,63,67,68]},
+    {time:'16:30', price:42, hall:1, sold:[11,12,27,28,33,34,36,43,44,45,54,55,56,59,63,64,72,73]},
+    {time:'19:30', price:48, hall:1, sold:[14,15,22,23,27,28,34,35,37,43,44,46,47,49,52,53,58,59,64,65,67,68,73,77]}
+  ];
+  // 座位号用“排数 × 10 + 座号”存储，每排 10 座。
+  const chair = '<svg viewBox="0 0 32 29" aria-hidden="true" class="chair">' +
+    '<path d="M5 13V6.5Q5 2 9.5 2h13Q27 2 27 6.5V13q4-1 4 3v6q0 4-4 4H5q-4 0-4-4v-6q0-4 4-3Z"/>' +
+    '<path class="arm" d="M5 13q2 0 2 3v4h18v-4q0-3 2-3M7 26v2m18-2v2"/>' +
+    '<path class="tick" d="m11.5 11 3.2 3.2 6-6"/></svg>';
+  $('.keys').innerHTML = [['available','可选'],['taken','已售'],['chosen','已选']].map(([style,name]) =>
+    '<span><i class="' + style + '">' + chair + '</i>' + name + '</span>').join('');
+  const grid = $('.seats');
+  const seats = new Map();
+  let current = 2;
+  let choice = 56;
+  for (let r=1; r<=7; r++) {
+    const row = document.createElement('div');
+    row.className = 'seat-line';
+    row.dataset.row = r;
+    grid.append(row);
+    for (let c=1; c<=10; c++) {
+      const key = r * 10 + c;
+      const seat = document.createElement('button');
+      seat.innerHTML = chair;
+      seat.title = r + ' 排 ' + c + ' 座';
+      seat.onclick = () => { choice = choice === key ? null : key; render() };
+      seats.set(key, seat);
+      row.append(seat);
+    }
+  }
+  const tabs = shows.map((show, i) => {
+    const button = document.createElement('button');
+    button.innerHTML = show.time + '<small>¥' + show.price + '</small>';
+    button.onclick = () => {
+      current = i;
+      const conflict = show.sold.includes(choice) ? choice : null;
+      if (conflict) choice = null;
+      render(conflict);
+    };
+    $('.sessions').append(button);
+    return button;
+  });
+  function drawBarcode(code) {
+    const bars = $('#barcode');
+    bars.replaceChildren();
+    // 交叉二五码，票号每两位分别决定条和空的宽度。
+    const widths = ['11331','31113','13113','33111','11313','31311','13311','11133','31131','13131'];
+    let pattern = '1111';
+    for (let i=0; i<code.length; i+=2) {
+      for (let j=0; j<5; j++) pattern += widths[code[i]][j] + widths[code[i+1]][j];
+    }
+    pattern += '311';
+    let x = 0, d = '';
+    Array.from(pattern, Number).forEach((width,i) => {
+      if (i%2 === 0) d += 'M' + x + ' 0h' + width + 'v36h-' + width + 'z';
+      x += width;
+    });
+    const bar = document.createElementNS(bars.namespaceURI, 'path');
+    bar.setAttribute('d', d);
+    bars.setAttribute('viewBox','0 0 ' + x + ' 36');
+    bars.append(bar);
+  }
+  function render(conflict = null) {
+    const {time, hall, price, sold} = shows[current];
+    tabs.forEach((b,i) => b.setAttribute('aria-pressed',i === current));
+    seats.forEach((seat,key) => {
+      seat.disabled = sold.includes(key);
+      seat.setAttribute('aria-pressed',choice === key);
+      seat.setAttribute('aria-label',seat.title + (seat.disabled ? '，已售' : ''));
+      seat.className = 'seat' + (seat.disabled ? ' taken' : choice === key ? ' chosen' : '');
+    });
+    const start = time.split(':').map(Number);
+    const end = start[0] * 60 + start[1] + 108;
+    $('#runtime').textContent = time + ' – ' + pad(Math.floor(end/60)) + ':' + pad(end%60);
+    $('#fee').textContent = '¥' + price;
+    $('#hall').textContent = hall;
+    const row = choice ? Math.floor((choice-1)/10) : 0;
+    const col = choice ? choice - row * 10 : 0;
+    const group = $('#seatGroup');
+    group.toggleAttribute('data-empty',!choice);
+    group.innerHTML = '<span><b>'+pad(hall)+'</b>厅</span>' + (choice ?
+      '<span><b>'+pad(row)+'</b>排</span><span><b>'+pad(col)+'</b>座</span>' : '<span><b>—</b>排</span><span><b>—</b>座</span>');
+    const code = [String(day.getFullYear()).slice(-2) + pad(day.getMonth()+1) + pad(day.getDate()),time.replace(':',''),pad(hall),pad(row)+pad(col)];
+    $('#serial').textContent = choice ? code.join(' ') : '';
+    $('#changeNotice').textContent = choice ? '' : conflict ? '这场的 ' + seats.get(conflict).title + ' 已售出，请换个座位' : '请选择座位';
+    if (choice) drawBarcode(code.join(''));
+    $('#barcode').style.visibility = choice ? 'visible' : 'hidden';
+    $('#confirm').disabled = !choice;
+  }
+  const preview = $('#preview'), ticket = $('.ticket');
+  $('#confirm').onclick = () => {
+    $('.receipt').style.minHeight = $('.receipt').offsetHeight + 'px';
+    preview.insertBefore(ticket, $('#print'));
+    preview.showModal();
+  };
+  $('#print').onclick = () => window.print();
+  $('#close').onclick = () => preview.close();
+  preview.onclose = () => {
+    $('.receipt').prepend(ticket);
+    $('.receipt').style.minHeight = '';
+  };
+  render();
+</script>
+</body>
+</html>

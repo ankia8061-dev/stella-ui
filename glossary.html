@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StellaUI · UI 与 DOM 术语翻译卡</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=3" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+  <link rel="shortcut icon" href="./favicon.ico?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --gray: #F5F5F7;
+      --ink: #1D1D1F;
+      --ink-soft: #4A4A4F;
+      --muted: #6E6E73;
+      --line: #E5E5EA;
+      --blue: #0071E3;
+      --blue-hover: #0077ED;
+      --blue-tint: #EEF3FE;
+      --blue-text: #2557D6;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", sans-serif;
+      --mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--sans); line-height: 1.6; -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    .nav-inner {
+      max-width: 1140px; margin: 0 auto; padding: 0 24px;
+      height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+    .nav-links { display: flex; gap: 20px; font-size: 13px; color: var(--muted); }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-links a.primary { color: var(--blue); }
+
+    .layout {
+      max-width: 1140px; margin: 0 auto; padding: 40px 24px 88px;
+      display: grid; grid-template-columns: 240px 1fr; gap: 48px; align-items: start;
+    }
+
+    /* Left term directory */
+    .sidebar {
+      position: sticky; top: 72px;
+      border-right: 1px solid var(--line);
+      padding-right: 20px;
+    }
+    .side-title { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 12px; }
+    .term-btn {
+      width: 100%; border: 0; background: transparent; text-align: left;
+      padding: 9px 12px; border-radius: 8px; cursor: pointer;
+      display: flex; flex-direction: column; gap: 1px; margin-bottom: 4px;
+    }
+    .term-btn:hover { background: var(--gray); }
+    .term-btn.active { background: var(--blue-tint); }
+    .term-btn strong { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .term-btn span { font-size: 12px; color: var(--muted); }
+    .term-btn.active strong, .term-btn.active span { color: var(--blue-text); }
+
+    /* Main Card (VibeHub-inspired clean editorial structure) */
+    .term-head {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .term-head h1 {
+      font-size: clamp(30px, 4vw, 38px); font-weight: 700;
+      letter-spacing: -0.025em; margin: 0; line-height: 1.15;
+    }
+    .term-en {
+      font-size: clamp(22px, 3vw, 28px); font-weight: 500;
+      color: var(--blue-text); letter-spacing: -0.01em;
+    }
+    .speak-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 0;
+      background: var(--blue-tint); color: var(--blue-text);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px;
+    }
+    .speak-btn:hover { background: #DFE8FD; }
+
+    .quote-box {
+      background: #F2F5FC;
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 24px;
+    }
+    .quote-label {
+      font-size: 12.5px; font-weight: 600; color: var(--blue-text);
+      margin-bottom: 6px; display: block;
+    }
+    .quote-text { font-size: 15.5px; color: var(--ink); margin: 0; }
+
+    .def-text {
+      font-size: 15.5px; color: var(--ink-soft); margin: 0 0 22px; line-height: 1.75;
+    }
+    .def-text strong { color: var(--ink); }
+
+    .meta-row {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 12px; font-size: 13.5px; color: var(--muted);
+    }
+    .prereq-link {
+      color: var(--blue-text); border-bottom: 1px dashed var(--blue-text);
+      cursor: pointer; background: none; border-top: 0; border-left: 0; border-right: 0;
+      padding: 0 0 1px; font-size: 13.5px;
+    }
+    .alias-chip {
+      border: 1px solid var(--line); background: #FAFAFC;
+      color: var(--ink-soft); font-size: 12.5px;
+      padding: 3px 10px; border-radius: 14px;
+    }
+
+    /* Prompt Box */
+    .prompt-card {
+      margin: 28px 0 40px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+    .prompt-top {
+      padding: 16px 20px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .prompt-top strong { font-size: 15px; }
+    .prompt-actions { display: flex; align-items: center; gap: 10px; }
+    .lang-seg {
+      display: inline-flex; background: var(--gray); padding: 2px; border-radius: 8px;
+    }
+    .lang-seg button {
+      border: 0; background: transparent; padding: 4px 10px;
+      font-size: 12px; color: var(--muted); border-radius: 6px; cursor: pointer;
+    }
+    .lang-seg button.active { background: #FFFFFF; color: var(--ink); font-weight: 600; }
+    .copy-btn {
+      background: var(--blue); color: #FFFFFF; border: 0;
+      padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--blue-hover); }
+    .prompt-body {
+      padding: 4px 20px 18px;
+      font-size: 15px; color: var(--ink); line-height: 1.75;
+    }
+    .prompt-foot {
+      padding: 12px 20px; border-top: 1px solid var(--line); background: #FAFAFC;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-size: 13px; color: var(--muted);
+    }
+    .prompt-foot a { color: var(--ink); font-weight: 500; }
+    .prompt-foot a:hover { color: var(--blue); }
+
+    /* Visual Diagram Section */
+    .visual-sec h2 {
+      font-size: 20px; font-weight: 600; margin: 0 0 16px; letter-spacing: -0.02em;
+    }
+    .diagram-box {
+      background: var(--gray); border: 1px solid var(--line);
+      border-radius: 14px; padding: 24px;
+    }
+
+    /* Browser tab diagram */
+    .diag-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .diag-card { background: #FFFFFF; border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+    .diag-card small { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 8px; font-family: var(--mono); }
+    .browser-tab-mock {
+      background: #E5E5EA; border-radius: 8px 8px 0 0; padding: 6px 8px 0;
+      display: flex; gap: 6px;
+    }
+    .browser-tab-active {
+      background: #FFFFFF; padding: 5px 10px; border-radius: 6px 6px 0 0;
+      font-size: 11.5px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; gap: 24px; }
+      .sidebar { position: static; border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 16px; display: flex; gap: 6px; overflow-x: auto; }
+      .side-title { display: none; }
+      .term-btn { width: auto; flex-shrink: 0; border: 1px solid var(--line); }
+      .diag-grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="./index.html">StellaUI · UI 与 DOM 术语翻译卡</a>
+      <nav class="nav-links">
+        <a href="./dom-examples.html">DOM 代码对照</a>
+        <a href="./stella-workbench.html" target="_blank">选稿工作台</a>
+        <a class="primary" href="./index.html">返回首页 ›</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="side-title">做网站高频术语（8）</div>
+      <div id="termList"></div>
+    </aside>
+
+    <article id="termContent"></article>
+  </main>
+
+  <script>
+    const TERMS = [
+      {
+        id: 'title-tag',
+        zh: '页面标题',
+        en: 'Title Tag',
+        say: '每个商品详情页的浏览器标签都显示对应商品名，同时保留页面里的 H1。',
+        defLead: 'HTML 文档用来标识当前页面的标题',
+        defBody: '浏览器会把它显示在标签页和窗口标题中，搜索系统也可能参考它生成结果标题。它应准确区分当前页面，但不能把页面里的 H1 或搜索结果文案当成同一个字段。',
+        prereqs: [{ label: 'DOM', target: 'dom' }, { label: 'H1 主标题', target: 'h1' }],
+        aliases: ['title 元素', 'HTML title', '浏览器标题'],
+        promptZh: '请让每个商品详情页生成包含商品名的独立 title，保留页面 H1 不变。切换两个商品后检查浏览器标签标题确实变化；不要承诺搜索结果会原样显示 title。',
+        promptEn: 'Generate a unique <title> containing the product name for each detail page while keeping the on-page <h1> unchanged. Verify the browser tab title updates when switching between two products; do not assume search engines will display the exact title verbatim.',
+        visualTitle: '页面标题被谁看见（别和页面 H1 混为一谈）',
+        visualHtml: `<div class="diag-grid-3">
+          <div class="diag-card">
+            <small>1. 浏览器标签页（直接读取 &lt;title&gt;）</small>
+            <div class="browser-tab-mock"><div class="browser-tab-active">手作酸种乡村欧包 · 清晨窑炉</div></div>
+            <div style="border:1px solid #E5E5EA;border-top:0;height:44px;background:#FAFAFC;border-radius:0 0 6px 6px;"></div>
+          </div>
+          <div class="diag-card">
+            <small>2. 搜索结果（可能参考 &lt;title&gt; 改写）</small>
+            <div style="font-size:11px;color:#6E6E73;">example.com › bakery › sourdough</div>
+            <div style="font-size:14px;color:#1A0DAB;font-weight:500;margin:2px 0;">手作酸种乡村欧包 · 清晨窑炉</div>
+            <div style="font-size:12px;color:#515154;">明早 7 点第一炉出炉，支持自选烤炉时段与切片厚度。</div>
+          </div>
+          <div class="diag-card">
+            <small>3. 页面正文 &lt;h1&gt;（独立字段，互不覆盖）</small>
+            <div style="font-size:20px;font-weight:700;line-height:1.2;margin-bottom:6px;">明早 7 点，第一炉刚出</div>
+            <div style="font-size:12px;color:#6E6E73;">H1 面向已在页面里的访客，语气可以比 &lt;title&gt; 更具画面感。</div>
+          </div>
+        </div>`,
+      },
+      {
+        id: 'dom',
+        zh: '文档对象模型',
+        en: 'DOM',
+        say: '把页面里多余的嵌套盒子和废话说明节点都删干净，不要一层卡片套一层卡片。',
+        defLead: '浏览器把 HTML 标签解析成的树状节点结构',
+        defBody: '你看到的每一个标题、按钮、输入框和外层卡片都是 DOM 树上的节点。AI 写出的页面显得臃肿，往往是因为多包了三四层无意义 div 和冗余提示节点。',
+        prereqs: [{ label: '页面标题', target: 'title-tag' }],
+        aliases: ['DOM 树', 'HTML 结构', '节点层级'],
+        promptZh: '请精简当前组件的 DOM 结构：移除多余的嵌套卡片 div 与重复提示文本节点，改用语义化标签（form / nav / fieldset），同一区域容器嵌套不超过 1 层。',
+        promptEn: 'Flatten the component DOM: remove redundant wrapper divs and repetitive helper text nodes, use semantic tags (form, nav, fieldset), and keep container card nesting to at most 1 level.',
+        visualTitle: 'DOM 嵌套变浅后，画面立刻干净',
+        visualHtml: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="diag-card">
+            <small>❌ 臃肿 DOM（4 层套娃）</small>
+            <div style="border:1px dashed #B42318;padding:10px;border-radius:6px;font-family:var(--mono);font-size:12px;">
+              div.outer-card
+              <div style="border:1px dashed #B42318;padding:8px;margin-top:6px;border-radius:4px;">
+                div.inner-card
+                <div style="color:#B42318;margin-top:4px;">p.helper + select + p.disclaimer</div>
+              </div>
+            </div>
+          </div>
+          <div class="diag-card">
+            <small>✅ StellaUI 扁平 DOM（2 层）</small>
+            <div style="border:1px dashed #146C2E;padding:10px;border-radius:6px;font-family:var(--mono);font-size:12px;">
+              form.panel
+              <div style="color:#146C2E;margin-top:6px;">h2 + select + div.choice-pair + button</div>
+            </div>
+          </div>
+        </div>`,
+      },
+      {
+        id: 'h1',
+        zh: '一级主标题',
+        en: 'H1 Heading',
+        say: '首屏最显眼的那句话要用最大的标题字号，而且整页只能有一个主标题。',
+        defLead: '页面正文里权重最高、唯一的主标题标签',
+        defBody: '它告诉访客“这一屏最重要在讲什么”，也帮助搜索引擎和读屏软件建立大纲层级。不要把左上角小 Logo 写成 H1，也不要一页塞四五个 H1。',
+        prereqs: [{ label: '页面标题', target: 'title-tag' }],
+        aliases: ['主标题', 'h1 元素', '首屏标题'],
+        promptZh: '请确保当前页面有且仅有 1 个 <h1> 用于首屏核心标题，顶部导航 Logo 改用 <a> 或 <span>，其余板块标题按 <h2> / <h3> 顺次降级。',
+        promptEn: 'Ensure exactly one <h1> exists for the primary hero headline. Render the header brand logo as <a> or <span>, and structure section headings strictly as <h2> and <h3>.',
+        visualTitle: '清晰的标题大纲层级',
+        visualHtml: `<div class="diag-card">
+          <div style="font-size:12px;color:#6E6E73;margin-bottom:10px;">顶栏 Logo（&lt;a&gt;，不是 H1）</div>
+          <div style="font-size:28px;font-weight:700;letter-spacing:-0.02em;margin-bottom:12px;">H1 · 整页唯一核心主标题</div>
+          <div style="font-size:18px;font-weight:600;margin-bottom:6px;padding-left:14px;border-left:2px solid #0071E3;">H2 · 各独立板块标题</div>
+          <div style="font-size:14px;font-weight:600;color:#515154;padding-left:28px;">H3 · 板块内具体条目或卡片名</div>
+        </div>`,
+      },
+      {
+        id: 'viewport',
+        zh: '视口宽度',
+        en: 'Viewport',
+        say: '在电脑 1280 宽屏和手机 390 窄屏上都不要出现左右滚动条，文字也别挤成一团。',
+        defLead: '用户设备屏幕上实际用来显示网页的可视区域尺寸',
+        defBody: '桌面常见验收宽度为 1280px / 1440px，主流手机窄屏为 375px / 390px。响应式验收必须看真实视口宽度，而不是把桌面缩成小图看。',
+        prereqs: [{ label: 'DOM', target: 'dom' }],
+        aliases: ['视口尺寸', '响应式断点', '桌面/手机实寸'],
+        promptZh: '请同时适配桌面 1280px 与手机 390px 两个真实视口：窄屏下多列网格自动收拢为单列，章节上下留白适当收紧，确保横向溢出为 0。',
+        promptEn: 'Support both 1280px desktop and 390px mobile viewports: collapse multi-column grids to single column on narrow screens, tighten vertical section padding, and guarantee zero horizontal overflow.',
+        visualTitle: '双端真实视口对照',
+        visualHtml: `<div style="display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;">
+          <div class="diag-card" style="flex:1;min-width:240px;">
+            <small>桌面端 · 1280px（多列展开）</small>
+            <div style="display:grid;grid-template-columns:1.2fr 0.8fr;gap:8px;height:74px;">
+              <div style="background:#E5E5EA;border-radius:6px;"></div>
+              <div style="background:#F2F2F7;border-radius:6px;"></div>
+            </div>
+          </div>
+          <div class="diag-card" style="width:150px;">
+            <small>手机端 · 390px</small>
+            <div style="display:grid;gap:6px;">
+              <div style="background:#E5E5EA;height:36px;border-radius:6px;"></div>
+              <div style="background:#F2F2F7;height:32px;border-radius:6px;"></div>
+            </div>
+          </div>
+        </div>`,
+      },
+      {
+        id: 'proximity',
+        zh: '亲密性间距',
+        en: 'Proximity Spacing',
+        say: '菜名和它的配料离近一点，但两道菜之间拉开距离，别让所有行距都一模一样。',
+        defLead: '用间距远近表达信息归属关系的排版原则（StellaUI Rule 17）',
+        defBody: '属于同一组的信息间距要紧（4–6px），不同条目之间要明显拉开（20–28px），大板块之间再拉开一档（56–96px）。即使不画一条分割线，人眼也能瞬间分组。',
+        prereqs: [{ label: 'DOM', target: 'dom' }],
+        aliases: ['留白节奏', '组内紧组间松', 'Whitespace'],
+        promptZh: '请按亲密性原则重构列表间距：同一条目内的标题与副说明间距设为 4px，不同条目之间拉开至 22px，大区块之间拉开至 72px，避免全页等距平铺。',
+        promptEn: 'Apply proximity spacing: keep related title and description tight (4px), separate distinct items cleanly (22px), and give major sections generous breathing room (72px) instead of uniform gaps.',
+        visualTitle: '等距平铺 vs 亲密性分组',
+        visualHtml: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="diag-card">
+            <small>❌ 间距全一样（14px）</small>
+            <div style="font-size:14px;font-weight:600;margin-bottom:14px;">虾饺皇</div>
+            <div style="font-size:12px;color:#6E6E73;margin-bottom:14px;">鲜虾、笋丝</div>
+            <div style="font-size:14px;font-weight:600;margin-bottom:14px;">蜜汁叉烧包</div>
+            <div style="font-size:12px;color:#6E6E73;">梅花肉、蜂蜜</div>
+          </div>
+          <div class="diag-card">
+            <small>✅ 组内 3px · 组间 22px</small>
+            <div style="margin-bottom:22px;"><div style="font-size:14px;font-weight:600;margin-bottom:3px;">虾饺皇</div><div style="font-size:12px;color:#6E6E73;">鲜虾、笋丝</div></div>
+            <div><div style="font-size:14px;font-weight:600;margin-bottom:3px;">蜜汁叉烧包</div><div style="font-size:12px;color:#6E6E73;">梅花肉、蜂蜜</div></div>
+          </div>
+        </div>`,
+      },
+      {
+        id: 'border-radius',
+        zh: '圆角半径',
+        en: 'Border Radius',
+        say: '按钮和卡片别做成圆滚滚的大胶囊，收紧一点显得更利落克制。',
+        defLead: '控制卡片、输入框与按钮四角弯曲程度的 CSS 属性（StellaUI Rule 16）',
+        defBody: 'AI 模板最容易满屏套 9999px 大胶囊和超大圆角。全站只定 2–3 档克制圆角（如 4px / 8px / 12px），内外圆角保持几何呼应，质感会立刻硬朗高级。',
+        prereqs: [],
+        aliases: ['圆角', 'border-radius', '克制圆角'],
+        promptZh: '请统一收紧全站圆角：输入框与小按钮用 6px，卡片用 10px，禁止在普通表单按钮和选项组上使用 9999px / rounded-full 大胶囊。',
+        promptEn: 'Standardize border-radius across the page: 6px for inputs and small buttons, 10px for cards, and avoid 9999px / rounded-full pills on regular form controls.',
+        visualTitle: '大胶囊失控 vs 克制圆角',
+        visualHtml: `<div style="display:flex;gap:16px;flex-wrap:wrap;">
+          <div class="diag-card" style="flex:1;min-width:200px;">
+            <small>❌ 全员 9999px 胶囊</small>
+            <div style="display:flex;gap:8px;"><span style="border:1px solid #D2D2D7;padding:7px 16px;border-radius:999px;font-size:13px;">14:00</span><span style="background:#1D1D1F;color:#fff;padding:7px 16px;border-radius:999px;font-size:13px;">18:00</span></div>
+          </div>
+          <div class="diag-card" style="flex:1;min-width:200px;">
+            <small>✅ 统一 6px 克制圆角</small>
+            <div style="display:flex;gap:8px;"><span style="border:1px solid #D2D2D7;padding:7px 16px;border-radius:6px;font-size:13px;">14:00</span><span style="background:#1D1D1F;color:#fff;padding:7px 16px;border-radius:6px;font-size:13px;">18:00</span></div>
+          </div>
+        </div>`,
+      },
+      {
+        id: 'segmented-control',
+        zh: '分段控制器',
+        en: 'Segmented Control',
+        say: '别把杯型、甜度或者视图切换藏进下拉框里，做成一排能直接点的切换条。',
+        defLead: '把 2–5 个互斥选项横向平铺、一步点选的交互控件（StellaUI Rule 5）',
+        defBody: '相比原生 <select> 下拉框（点开 → 找选项 → 点选），分段控制器让所有选项直接可见，点击步数砍半，特别适合桌面/手机切换、价格周期或程度选择。',
+        prereqs: [{ label: 'DOM', target: 'dom' }],
+        aliases: ['切换条', '分段直选', 'Tab Switcher'],
+        promptZh: '请把少于 5 项的参数选择从原生 <select> 改为分段控制器（Segmented Control），用浅灰底槽加纯白激活块呈现，点击一步完成切换。',
+        promptEn: 'Replace native <select> dropdowns (<= 5 options) with a Segmented Control using a soft neutral track and white active pill for 1-click selection.',
+        visualTitle: '下拉框 vs 分段直选',
+        visualHtml: `<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+          <div class="diag-card" style="flex:1;min-width:200px;">
+            <small>❌ 原生下拉框（隐藏选项）</small>
+            <div style="border:1px solid #D2D2D7;border-radius:8px;padding:8px 12px;font-size:13px;display:flex;justify-content:space-between;"><span>桌面视图</span><span>▾</span></div>
+          </div>
+          <div class="diag-card" style="flex:1;min-width:200px;">
+            <small>✅ 分段控制器（一眼可见，一步直点）</small>
+            <div style="display:inline-flex;background:#ECECEF;padding:3px;border-radius:8px;gap:2px;font-size:13px;">
+              <span style="background:#fff;padding:5px 12px;border-radius:6px;font-weight:600;">桌面 1280</span>
+              <span style="padding:5px 12px;color:#6E6E73;">手机 390</span>
+            </div>
+          </div>
+        </div>`,
+      },
+      {
+        id: 'cta-hierarchy',
+        zh: '主次动作层级',
+        en: 'CTA Hierarchy',
+        say: '这一屏只突出一个最想让用户点的主按钮，其他的改时间、取消都做成不起眼的小文字链。',
+        defLead: '同一视口内严格区分唯一主按钮（Primary CTA）与次级操作的视觉权重（StellaUI Rule 6）',
+        defBody: '当四个按钮全是同等实心黑色时，用户反而不知道该点哪一个。只保留 1 个高对比主按钮，其余动作降级为描边按钮或轻文字链，决策摩擦会大幅下降。',
+        prereqs: [{ label: 'DOM', target: 'dom' }],
+        aliases: ['主按钮', 'Primary CTA', '按钮层级'],
+        promptZh: '请收敛本屏操作层级：每屏最多保留 1 个实心高对比主按钮（Primary CTA），其余次要操作降级为底部轻文字按钮或幽灵按钮。',
+        promptEn: 'Enforce strict CTA hierarchy: keep at most 1 solid high-contrast Primary CTA per viewport and demote secondary actions to subtle text links or ghost buttons.',
+        visualTitle: '唯一主按钮 + 降级次操作',
+        visualHtml: `<div class="diag-card" style="max-width:340px;">
+          <button type="button" style="width:100%;background:#0071E3;color:#fff;border:0;padding:11px;border-radius:10px;font-size:14px;font-weight:500;">导航去店里（唯一主按钮）</button>
+          <div style="display:flex;justify-content:space-around;margin-top:12px;font-size:12.5px;color:#0066CC;">
+            <span>改时间</span><span>提前点菜</span><span>取消订位</span>
+          </div>
+        </div>`,
+      },
+    ];
+
+    let activeId = 'title-tag';
+    let lang = 'zh';
+
+    function speakEn(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = 0.95;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    async function copySafe(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(text); return true; } catch {}
+      }
+      return false;
+    }
+
+    function render() {
+      const list = document.getElementById('termList');
+      list.innerHTML = '';
+      TERMS.forEach(t => {
+        const b = document.createElement('button');
+        b.className = 'term-btn' + (t.id === activeId ? ' active' : '');
+        b.innerHTML = `<strong>${t.zh}</strong><span>${t.en}</span>`;
+        b.onclick = () => { activeId = t.id; render(); };
+        list.appendChild(b);
+      });
+
+      const cur = TERMS.find(x => x.id === activeId);
+      const promptText = lang === 'zh' ? cur.promptZh : cur.promptEn;
+
+      document.getElementById('termContent').innerHTML = `
+        <div class="term-head">
+          <h1>${cur.zh}</h1>
+          <span class="term-en">${cur.en}</span>
+          <button class="speak-btn" id="speakBtn" title="朗读英文术语" aria-label="朗读英文术语">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+        </div>
+
+        <div class="quote-box">
+          <span class="quote-label">“ 你可能会说</span>
+          <p class="quote-text">${cur.say}</p>
+        </div>
+
+        <p class="def-text"><strong>${cur.defLead}</strong> · ${cur.defBody}</p>
+
+        ${cur.prereqs.length ? `<div class="meta-row"><span>先知道</span>${cur.prereqs.map(p => `<button class="prereq-link" data-jump="${p.target}">${p.label}</button>`).join('')}</div>` : ''}
+        <div class="meta-row"><span>也常被叫作</span>${cur.aliases.map(a => `<span class="alias-chip">${a}</span>`).join('')}</div>
+
+        <div class="prompt-card">
+          <div class="prompt-top">
+            <strong>你可以这样告诉 AI Agent</strong>
+            <div class="prompt-actions">
+              <div class="lang-seg" id="langSeg">
+                <button data-l="zh" class="${lang === 'zh' ? 'active' : ''}">中文</button>
+                <button data-l="en" class="${lang === 'en' ? 'active' : ''}">EN</button>
+              </div>
+              <button class="copy-btn" id="copyPromptBtn">复制</button>
+            </div>
+          </div>
+          <div class="prompt-body" id="promptTextEl">${promptText}</div>
+          <div class="prompt-foot">
+            <span>想让 Agent 自动按规范落地，不再每次手敲术语？</span>
+            <a href="./index.html#buy">免费使用 StellaUI Skill →</a>
+          </div>
+        </div>
+
+        <section class="visual-sec">
+          <h2>${cur.visualTitle}</h2>
+          <div class="diagram-box">${cur.visualHtml}</div>
+        </section>
+      `;
+
+      document.getElementById('speakBtn').onclick = () => speakEn(cur.en);
+      document.querySelectorAll('[data-jump]').forEach(btn => {
+        btn.onclick = () => { activeId = btn.dataset.jump; render(); };
+      });
+      document.querySelectorAll('#langSeg button').forEach(btn => {
+        btn.onclick = () => { lang = btn.dataset.l; render(); };
+      });
+      document.getElementById('copyPromptBtn').onclick = async () => {
+        const el = document.getElementById('promptTextEl');
+        const ok = await copySafe(el.textContent);
+        const btn = document.getElementById('copyPromptBtn');
+        if (ok) {
+          btn.textContent = '已复制';
+        } else {
+          const r = document.createRange(); r.selectNodeContents(el);
+          const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+          btn.textContent = '请按 ⌘C';
+        }
+        setTimeout(() => { btn.textContent = '复制'; }, 2000);
+      };
+    }
+
+    render();
+  </script>
+</body>
+</html>

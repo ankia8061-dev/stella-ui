@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StellaUI · HTML/DOM 结构前后可视化对照</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=3" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+  <link rel="shortcut icon" href="./favicon.ico?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --gray: #F5F5F7;
+      --ink: #1D1D1F;
+      --ink-soft: #515154;
+      --muted: #6E6E73;
+      --line: #E5E5EA;
+      --blue: #0071E3;
+      --red-bg: #FFF2F2;
+      --red-ink: #B42318;
+      --green-bg: #EEF8F0;
+      --green-ink: #146C2E;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", sans-serif;
+      --mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--sans); line-height: 1.5; -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    .nav-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0 24px;
+      height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+    .nav-back { font-size: 13px; color: var(--blue); }
+    .nav-back:hover { text-decoration: underline; }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 48px 24px 80px; }
+    .head { text-align: center; max-width: 700px; margin: 0 auto 36px; }
+    .head h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 12px; font-weight: 600; }
+    .head p { font-size: 16px; color: var(--muted); margin: 0; }
+
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .case-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .case-tab {
+      border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft);
+      padding: 8px 14px; border-radius: 18px; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .case-tab:hover { border-color: #B8B8BF; color: var(--ink); }
+    .case-tab.active { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+
+    .xray-btn {
+      border: 1px solid var(--blue); background: transparent; color: var(--blue);
+      padding: 7px 14px; border-radius: 18px; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .xray-btn.on { background: var(--blue); color: #FFFFFF; }
+
+    /* Stats strip */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+      margin-bottom: 24px;
+    }
+    .stat-box {
+      background: var(--gray); border-radius: 12px; padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: baseline;
+    }
+    .stat-box span { font-size: 12.5px; color: var(--muted); }
+    .stat-box strong { font-family: var(--mono); font-size: 16px; font-weight: 600; }
+
+    /* Side-by-side layout */
+    .compare-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch;
+    }
+    .pane {
+      border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+      display: flex; flex-direction: column; background: var(--bg);
+    }
+    .pane-head {
+      padding: 12px 18px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600;
+    }
+    .pane.before .pane-head { background: var(--red-bg); color: var(--red-ink); }
+    .pane.after .pane-head { background: var(--green-bg); color: var(--green-ink); }
+    .pane-head small { font-family: var(--mono); font-weight: 500; opacity: 0.85; }
+
+    .render-stage {
+      background: var(--gray); padding: 28px 20px;
+      min-height: 290px; display: flex; align-items: center; justify-content: center;
+      border-bottom: 1px solid var(--line);
+    }
+    .render-mount { width: 100%; max-width: 380px; }
+
+    /* X-Ray DOM outline mode */
+    .xray .render-mount * {
+      outline: 1px dashed rgba(0, 113, 227, 0.55) !important;
+      outline-offset: -1px;
+    }
+    .xray .pane.before .render-mount * {
+      outline: 1px dashed rgba(180, 35, 24, 0.55) !important;
+    }
+
+    pre.code-block {
+      margin: 0; padding: 18px; background: #161617; color: #F5F5F7;
+      font-family: var(--mono); font-size: 12px; line-height: 1.65;
+      overflow-x: auto; flex: 1;
+    }
+    .code-bad { color: #FF9A9A; }
+    .code-good { color: #8CE99A; }
+    .code-dim { color: #8E8E93; }
+
+    .why-bar {
+      margin-top: 20px; background: var(--gray); border-radius: 12px; padding: 16px 20px;
+      font-size: 14px; color: var(--ink-soft);
+    }
+    .why-bar strong { color: var(--ink); margin-right: 8px; }
+
+    /* Demo widget styles */
+    .w-card { background: #FFFFFF; border: 1px solid #E5E5EA; border-radius: 12px; padding: 20px; }
+    .w-inner { border: 1px solid #D2D2D7; border-radius: 10px; padding: 12px; margin-top: 10px; background: #FAFAFC; }
+
+    @media (max-width: 900px) {
+      .compare-grid, .stats-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <span class="brand">StellaUI · DOM 结构可视化对照</span>
+      <a class="nav-back" href="./index.html">返回 StellaUI 首页 ›</a>
+    </div>
+  </header>
+
+  <main class="wrap" id="pageWrap">
+    <div class="head">
+      <h1>先看清 DOM 差别，<br />再看画面为什么变干净。</h1>
+      <p>上面看真实渲染，下面看源码结构。点右上角「透视 DOM 线框」可以直接看到 AI 多包了多少层冗余节点。</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="case-tabs" id="caseTabs"></div>
+      <button class="xray-btn" id="xrayBtn">透视 DOM 线框</button>
+    </div>
+
+    <div class="stats-row" id="statsRow"></div>
+
+    <div class="compare-grid">
+      <section class="pane before">
+        <div class="pane-head">
+          <span>改造前 · 常见 AI 味 DOM</span>
+          <small id="beforeNodes"></small>
+        </div>
+        <div class="render-stage">
+          <div class="render-mount" id="beforeRender"></div>
+        </div>
+        <pre class="code-block" id="beforeCode"></pre>
+      </section>
+
+      <section class="pane after">
+        <div class="pane-head">
+          <span>改造后 · StellaUI 语义 DOM</span>
+          <small id="afterNodes"></small>
+        </div>
+        <div class="render-stage">
+          <div class="render-mount" id="afterRender"></div>
+        </div>
+        <pre class="code-block" id="afterCode"></pre>
+      </section>
+    </div>
+
+    <div class="why-bar" id="whyBar"></div>
+  </main>
+
+  <script>
+    const CASES = [
+      {
+        id: 'form',
+        label: '01 去废话 + 去框套框',
+        rule: 'Rule 01 · Rule 08',
+        why: '删掉了外层无用包装 div、内部套娃卡片、以及 3 段自言自语的说明文案；改用原生 <form> 与 aria-label，DOM 深度从 4 层压到 2 层。',
+        beforeHtml: `<div class="w-card">
+  <div style="font-size:18px;font-weight:600;">寄快递</div>
+  <p style="margin:4px 0 0;font-size:11.5px;color:#6E6E73;">填写以下信息，即可轻松完成寄件</p>
+  <div class="w-inner">
+    <label style="display:block;font-size:12px;font-weight:600;">寄到</label>
+    <p style="margin:2px 0 6px;font-size:11px;color:#86868B;">请选择您希望寄送的收件地址</p>
+    <div style="border:1px solid #D2D2D7;border-radius:6px;padding:8px 10px;background:#fff;font-size:13px;">寄到妈妈家</div>
+  </div>
+  <button style="width:100%;margin-top:14px;background:#1D1D1F;color:#fff;border:0;padding:10px;border-radius:20px;font-size:13px;">下单寄件</button>
+  <p style="margin:6px 0 0;font-size:11px;color:#86868B;text-align:center;">点击按钮后，您的寄件订单将会提交</p>
+</div>`,
+        afterHtml: `<form class="w-card" onsubmit="return false">
+  <h3 style="margin:0 0 14px;font-size:18px;font-weight:600;">寄快递</h3>
+  <div style="border:1px solid #D2D2D7;border-radius:8px;padding:10px 12px;font-size:13.5px;margin-bottom:10px;display:flex;justify-content:space-between;"><span>寄到妈妈家</span><span style="color:#6E6E73">▾</span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+    <button type="button" style="border:1.5px solid #0071E3;background:#F2F8FF;color:#0071E3;padding:9px;border-radius:8px;font-size:13px;font-weight:500;">上门取件</button>
+    <button type="button" style="border:1px solid #D2D2D7;background:#fff;color:#515154;padding:9px;border-radius:8px;font-size:13px;">自己送去</button>
+  </div>
+  <button type="submit" style="width:100%;background:#1D1D1F;color:#fff;border:0;padding:11px;border-radius:10px;font-size:14px;font-weight:500;">下单寄件</button>
+</form>`,
+        beforeCode: `&lt;div class="outer-card shadow-lg"&gt;
+  &lt;h2&gt;寄快递&lt;/h2&gt;
+  <span class="code-bad">&lt;p class="subtitle"&gt;填写以下信息，即可轻松完成寄件&lt;/p&gt;</span>
+  <span class="code-bad">&lt;div class="inner-card border shadow-sm"&gt;</span>
+    &lt;label&gt;寄到&lt;/label&gt;
+    <span class="code-bad">&lt;p class="helper"&gt;请选择您希望寄送的收件地址&lt;/p&gt;</span>
+    &lt;select&gt;&lt;option&gt;寄到妈妈家&lt;/option&gt;&lt;/select&gt;
+  <span class="code-bad">&lt;/div&gt;</span>
+  &lt;button class="rounded-full"&gt;下单寄件&lt;/button&gt;
+  <span class="code-bad">&lt;p class="disclaimer"&gt;点击按钮后，您的寄件订单将会提交&lt;/p&gt;</span>
+&lt;/div&gt;`,
+        afterCode: `<span class="code-good">&lt;form class="panel"&gt;</span>
+  &lt;h2&gt;寄快递&lt;/h2&gt;
+  &lt;select aria-label="收件地址"&gt;&lt;option&gt;寄到妈妈家&lt;/option&gt;&lt;/select&gt;
+  <span class="code-good">&lt;div class="choice-pair" role="radiogroup"&gt;</span>
+    &lt;button type="button" aria-checked="true"&gt;上门取件&lt;/button&gt;
+    &lt;button type="button" aria-checked="false"&gt;自己送去&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;button type="submit" class="btn-primary"&gt;下单寄件&lt;/button&gt;
+<span class="code-good">&lt;/form&gt;</span>`,
+      },
+      {
+        id: 'noise',
+        label: '02 删小胶囊 + 假数字',
+        rule: 'Rule 02 · Rule 14 · Rule 15',
+        why: '移除标题上方的装饰胶囊、无意义英文副标、编造在线人数和装饰标签，让真实产品标题与价格成为第一视觉落点。',
+        beforeHtml: `<article class="w-card">
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+    <span style="font-size:11px;background:#1D1D1F;color:#fff;padding:3px 9px;border-radius:14px;">● 2,846 人在看</span>
+    <span style="font-size:11px;background:#F2F2F7;color:#0071E3;padding:3px 9px;border-radius:14px;font-weight:600;">• FRESH DAILY</span>
+  </div>
+  <div style="font-size:20px;font-weight:600;">今天的橙子刚到</div>
+  <div style="font-size:11px;letter-spacing:0.12em;color:#86868B;margin:2px 0 8px;">OUR ORANGES</div>
+  <div style="font-size:13px;color:#515154;margin-bottom:14px;">赣南脐橙，一箱 5 斤</div>
+  <button style="width:100%;background:#1D1D1F;color:#fff;border:0;padding:10px;border-radius:8px;font-size:13.5px;">立即抢购 · ¥38</button>
+</article>`,
+        afterHtml: `<article class="w-card">
+  <h3 style="margin:0 0 6px;font-size:22px;font-weight:600;letter-spacing:-0.02em;">今天的橙子刚到</h3>
+  <p style="margin:0 0 18px;font-size:13.5px;color:#6E6E73;">赣南脐橙 · 一箱 5 斤</p>
+  <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid #E5E5EA;padding-top:14px;">
+    <span style="font-family:var(--mono);font-size:20px;font-weight:600;">¥38</span>
+    <button type="button" style="background:#0071E3;color:#fff;border:0;padding:9px 18px;border-radius:18px;font-size:13.5px;font-weight:500;">买一箱</button>
+  </div>
+</article>`,
+        beforeCode: `&lt;article class="product-card"&gt;
+  <span class="code-bad">&lt;span class="badge-live"&gt;● 2,846 人在看&lt;/span&gt;</span>
+  <span class="code-bad">&lt;span class="eyebrow-pill"&gt;• FRESH DAILY&lt;/span&gt;</span>
+  &lt;h3&gt;今天的橙子刚到&lt;/h3&gt;
+  <span class="code-bad">&lt;p class="sub-en"&gt;OUR ORANGES&lt;/p&gt;</span>
+  &lt;p&gt;赣南脐橙，一箱 5 斤&lt;/p&gt;
+  &lt;button&gt;立即抢购 · ¥38&lt;/button&gt;
+&lt;/article&gt;`,
+        afterCode: `&lt;article class="product-card"&gt;
+  <span class="code-good">&lt;h3&gt;今天的橙子刚到&lt;/h3&gt;</span>
+  &lt;p class="meta"&gt;赣南脐橙 · 一箱 5 斤&lt;/p&gt;
+  &lt;div class="buy-row"&gt;
+    <span class="code-good">&lt;span class="price"&gt;¥38&lt;/span&gt;</span>
+    &lt;button type="button" class="btn-primary"&gt;买一箱&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/article&gt;`,
+      },
+      {
+        id: 'focus',
+        label: '03 单一主动作层级',
+        rule: 'Rule 06',
+        why: 'DOM 语义直接区分主操作（1 个实心主按钮）和次操作组（<nav> 轻文字链），用户不用在 4 个一样黑的按钮里犹豫。',
+        beforeHtml: `<div class="w-card">
+  <div style="font-size:20px;font-weight:600;margin-bottom:14px;">今晚 19:00 · 小满面馆</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+    <button style="background:#1D1D1F;color:#fff;border:0;padding:10px;border-radius:8px;font-size:13px;">导航去店里</button>
+    <button style="background:#1D1D1F;color:#fff;border:0;padding:10px;border-radius:8px;font-size:13px;">改时间</button>
+    <button style="background:#1D1D1F;color:#fff;border:0;padding:10px;border-radius:8px;font-size:13px;">提前点菜</button>
+    <button style="background:#1D1D1F;color:#fff;border:0;padding:10px;border-radius:8px;font-size:13px;">取消订位</button>
+  </div>
+</div>`,
+        afterHtml: `<div class="w-card">
+  <div style="font-size:22px;font-weight:600;margin-bottom:4px;">今晚 19:00</div>
+  <div style="font-size:13px;color:#6E6E73;margin-bottom:16px;">小满面馆 · 梧桐路 18 号</div>
+  <button type="button" style="width:100%;background:#0071E3;color:#fff;border:0;padding:11px;border-radius:10px;font-size:14px;font-weight:500;">导航去店里</button>
+  <nav style="display:flex;justify-content:space-around;margin-top:14px;font-size:12.5px;color:#0066CC;">
+    <button type="button" style="border:0;background:none;color:inherit;cursor:pointer;">改时间</button>
+    <button type="button" style="border:0;background:none;color:inherit;cursor:pointer;">提前点菜</button>
+    <button type="button" style="border:0;background:none;color:inherit;cursor:pointer;">取消订位</button>
+  </nav>
+</div>`,
+        beforeCode: `&lt;div class="actions-grid-2x2"&gt;
+  <span class="code-bad">&lt;button class="btn-dark"&gt;导航去店里&lt;/button&gt;</span>
+  <span class="code-bad">&lt;button class="btn-dark"&gt;改时间&lt;/button&gt;</span>
+  <span class="code-bad">&lt;button class="btn-dark"&gt;提前点菜&lt;/button&gt;</span>
+  <span class="code-bad">&lt;button class="btn-dark"&gt;取消订位&lt;/button&gt;</span>
+&lt;/div&gt;`,
+        afterCode: `<span class="code-good">&lt;button type="button" class="btn-primary"&gt;导航去店里&lt;/button&gt;</span>
+<span class="code-good">&lt;nav class="secondary-actions" aria-label="其他操作"&gt;</span>
+  &lt;button type="button" class="btn-text"&gt;改时间&lt;/button&gt;
+  &lt;button type="button" class="btn-text"&gt;提前点菜&lt;/button&gt;
+  &lt;button type="button" class="btn-text"&gt;取消订位&lt;/button&gt;
+<span class="code-good">&lt;/nav&gt;</span>`,
+      },
+      {
+        id: 'visual-control',
+        label: '04 下拉框 → 可视化直选',
+        rule: 'Rule 05 · Rule 17',
+        why: '用 <fieldset> 和分段格替代原生 <select>，所有选项一目了然，点击步数从 2 步（点开再选）降到 1 步直点。',
+        beforeHtml: `<div class="w-card">
+  <div style="font-size:17px;font-weight:600;margin-bottom:12px;">今天怎么喝</div>
+  <select style="width:100%;padding:10px;border:1px solid #D2D2D7;border-radius:8px;margin-bottom:8px;font-size:13.5px;"><option>中杯</option><option>小杯</option><option>大杯</option></select>
+  <select style="width:100%;padding:10px;border:1px solid #D2D2D7;border-radius:8px;margin-bottom:8px;font-size:13.5px;"><option>半糖</option><option>微糖</option><option>全糖</option></select>
+  <select style="width:100%;padding:10px;border:1px solid #D2D2D7;border-radius:8px;font-size:13.5px;"><option>少冰</option><option>去冰</option><option>正常冰</option></select>
+</div>`,
+        afterHtml: `<div class="w-card">
+  <div style="font-size:17px;font-weight:600;margin-bottom:14px;">今天怎么喝</div>
+  <fieldset style="border:0;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+    <button type="button" style="border:1px solid #D2D2D7;background:#fff;border-radius:8px;padding:12px 6px;font-size:12.5px;color:#515154;"><span style="display:block;width:16px;height:22px;background:#D2D2D7;margin:0 auto 6px;border-radius:2px;"></span>小杯</button>
+    <button type="button" style="border:1.5px solid #0071E3;background:#F2F8FF;border-radius:8px;padding:12px 6px;font-size:12.5px;font-weight:600;color:#0071E3;"><span style="display:block;width:20px;height:28px;background:#0071E3;margin:0 auto 6px;border-radius:2px;"></span>中杯</button>
+    <button type="button" style="border:1px solid #D2D2D7;background:#fff;border-radius:8px;padding:12px 6px;font-size:12.5px;color:#515154;"><span style="display:block;width:24px;height:34px;background:#D2D2D7;margin:0 auto 6px;border-radius:2px;"></span>大杯</button>
+  </fieldset>
+  <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;margin-bottom:10px;">
+    <span>半糖</span>
+    <div style="display:flex;gap:4px;"><span style="width:32px;height:12px;background:#1D1D1F;border-radius:3px;"></span><span style="width:32px;height:12px;background:#1D1D1F;border-radius:3px;"></span><span style="width:32px;height:12px;background:#E5E5EA;border-radius:3px;"></span><span style="width:32px;height:12px;background:#E5E5EA;border-radius:3px;"></span></div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;">
+    <span>少冰</span>
+    <div style="display:flex;gap:4px;"><span style="width:32px;height:12px;background:#1D1D1F;border-radius:3px;"></span><span style="width:32px;height:12px;background:#E5E5EA;border-radius:3px;"></span><span style="width:32px;height:12px;background:#E5E5EA;border-radius:3px;"></span><span style="width:32px;height:12px;background:#E5E5EA;border-radius:3px;"></span></div>
+  </div>
+</div>`,
+        beforeCode: `&lt;div class="form"&gt;
+  <span class="code-bad">&lt;select&gt;&lt;option&gt;中杯&lt;/option&gt;&lt;/select&gt;</span>
+  <span class="code-bad">&lt;select&gt;&lt;option&gt;半糖&lt;/option&gt;&lt;/select&gt;</span>
+  <span class="code-bad">&lt;select&gt;&lt;option&gt;少冰&lt;/option&gt;&lt;/select&gt;</span>
+&lt;/div&gt;`,
+        afterCode: `<span class="code-good">&lt;fieldset class="cup-picker" aria-label="杯型"&gt;</span>
+  &lt;button type="button" aria-pressed="false"&gt;小杯&lt;/button&gt;
+  &lt;button type="button" aria-pressed="true"&gt;中杯&lt;/button&gt;
+  &lt;button type="button" aria-pressed="false"&gt;大杯&lt;/button&gt;
+<span class="code-good">&lt;/fieldset&gt;</span>
+<span class="code-good">&lt;div class="level-row" role="radiogroup" aria-label="甜度"&gt;</span>
+  &lt;span&gt;半糖&lt;/span&gt;
+  &lt;div class="segments"&gt;...4 段直点格...&lt;/div&gt;
+&lt;/div&gt;`,
+      },
+    ];
+
+    let activeId = CASES[0].id;
+    let xray = false;
+
+    function countNodes(el) {
+      return el.querySelectorAll('*').length;
+    }
+    function maxDepth(el, d = 0) {
+      if (!el.children.length) return d;
+      return Math.max(...Array.from(el.children).map(c => maxDepth(c, d + 1)));
+    }
+
+    function render() {
+      const tabs = document.getElementById('caseTabs');
+      tabs.innerHTML = '';
+      CASES.forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'case-tab' + (c.id === activeId ? ' active' : '');
+        b.textContent = c.label;
+        b.onclick = () => { activeId = c.id; render(); };
+        tabs.appendChild(b);
+      });
+
+      const cur = CASES.find(x => x.id === activeId);
+      const bMount = document.getElementById('beforeRender');
+      const aMount = document.getElementById('afterRender');
+      bMount.innerHTML = cur.beforeHtml;
+      aMount.innerHTML = cur.afterHtml;
+      document.getElementById('beforeCode').innerHTML = cur.beforeCode;
+      document.getElementById('afterCode').innerHTML = cur.afterCode;
+      document.getElementById('whyBar').innerHTML = `<strong>为什么这样改（${cur.rule}）：</strong>${cur.why}`;
+
+      const bn = countNodes(bMount);
+      const an = countNodes(aMount);
+      const bd = maxDepth(bMount);
+      const ad = maxDepth(aMount);
+      document.getElementById('beforeNodes').textContent = `${bn} 个 DOM 元素 · 深度 ${bd}`;
+      document.getElementById('afterNodes').textContent = `${an} 个 DOM 元素 · 深度 ${ad}`;
+      document.getElementById('statsRow').innerHTML = `
+        <div class="stat-box"><span>对应准则</span><strong>${cur.rule}</strong></div>
+        <div class="stat-box"><span>DOM 节点对比</span><strong>${bn} → ${an}</strong></div>
+        <div class="stat-box"><span>嵌套深度对比</span><strong>${bd} 层 → ${ad} 层</strong></div>
+      `;
+    }
+
+    document.getElementById('xrayBtn').onclick = () => {
+      xray = !xray;
+      document.getElementById('pageWrap').classList.toggle('xray', xray);
+      document.getElementById('xrayBtn').classList.toggle('on', xray);
+      document.getElementById('xrayBtn').textContent = xray ? '透视 DOM 线框 · 开' : '透视 DOM 线框';
+    };
+
+    render();
+  </script>
+</body>
+</html>

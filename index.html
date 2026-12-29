@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StellaUI · 去 AI 味的网站 UI 设计 Skill</title>
+  <meta name="description" content="StellaUI：面向 AI Coding Agent 的去 AI 味网站设计 Skill。包含 18 条设计准则、本地可视化选稿与眯眼看块面工作台、四维 10 分制独立盲审与静态体检脚本。" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=3" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
+  <link rel="shortcut icon" href="./favicon.ico?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Lightweight Apple-style Sticky Nav -->
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#">StellaUI</a>
+      <nav class="nav">
+        <a href="#rules">18 条准则</a>
+        <a href="#workbench">选稿工作台</a>
+        <a href="#review">独立盲审</a>
+        <a href="#showcase">真实展厅</a>
+        <a href="./dom-examples.html">DOM 对照</a>
+        <a href="./glossary.html">术语卡</a>
+        <a class="nav-buy" href="#buy">获取与购买</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Screen 1: Hero (White) -->
+    <section class="screen hero-screen">
+      <div class="wrap">
+        <div class="screen-head" style="margin-bottom:0;">
+          <div class="hero-product-name">StellaUI</div>
+          <h1>让 AI 做的界面，<br />不再一眼像 AI 做的。</h1>
+          <p>把 18 条去 AI 味准则、本地选稿工作台、四维独立盲审与静态体检脚本打包成标准 Skill。</p>
+          <div class="hero-actions">
+            <a class="btn-apple" href="#buy">免费获取 / 了解购买</a>
+            <a class="link-chevron" href="./stella-workbench.html" target="_blank">打开本地工作台 ›</a>
+          </div>
+        </div>
+
+        <div class="hero-stage">
+          <div class="stage-toolbar">
+            <span class="stage-label">产品实景演示 · 订座详情（Rule 6：每屏只突出一个重点）</span>
+            <div class="seg" id="heroSeg">
+              <button data-mode="before">未用 StellaUI</button>
+              <button data-mode="after" class="active">使用 StellaUI 后</button>
+            </div>
+          </div>
+          <div id="heroDemoMount"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 2: Core Feature 1 — 18 Anti-Slop Rules (Dark Immersion) -->
+    <section class="screen dark" id="rules">
+      <div class="wrap">
+        <div class="screen-head">
+          <h2>砍掉冗余噪音。<br />把画面还给主角。</h2>
+          <p>内置 18 条可执行设计准则与反线框感底线。点选下方 8 组真实界面对比，直观看清变化。</p>
+        </div>
+
+        <div class="rules-stage">
+          <div class="rule-pills" id="rulePills"></div>
+          <div class="rules-split">
+            <div class="rules-canvas">
+              <div class="squint-wrap" id="rulesCanvas"></div>
+            </div>
+            <div class="rules-explain">
+              <div class="stage-toolbar" style="margin-bottom:16px;">
+                <div class="seg" id="ruleModeSeg">
+                  <button data-mode="before">AI 味原版</button>
+                  <button data-mode="after" class="active">StellaUI 改法</button>
+                </div>
+                <button class="rule-pill" id="ruleSquintBtn">眯眼看块面</button>
+              </div>
+              <h3 id="ruleTitle">01 · 删掉多余说明</h3>
+              <div class="diff-line"><strong>改造前</strong><span id="ruleBefore"></span></div>
+              <div class="diff-line"><strong>使用 StellaUI 后</strong><span id="ruleAfter"></span></div>
+            </div>
+          </div>
+
+          <details class="all-18-details">
+            <summary>展开查看全部 18 条去 AI 味准则清单 ▾</summary>
+            <div class="all-18-grid" id="all18Grid"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 3: Core Feature 2 — Visual Workbench & Squint Test (Gray) -->
+    <section class="screen gray" id="workbench">
+      <div class="wrap">
+        <div class="screen-head">
+          <h2>眯起眼睛。<br />主次块面立刻现形。</h2>
+          <p>零依赖 Python 脚本一键生成本地选稿工作台。默认收敛推荐 1 版，需要对比时同屏拉开多套，支持桌面 1280、手机 390 与「眯眼看块面」。</p>
+        </div>
+
+        <div class="workbench-card">
+          <div class="stage-toolbar">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <div class="seg" id="wbVpSeg">
+                <button data-vp="desktop" class="active">桌面视图</button>
+                <button data-vp="mobile">手机 390</button>
+              </div>
+              <button class="btn-outline btn-sm" id="wbSquintBtn">眯眼看块面</button>
+            </div>
+            <a class="link-chevron" href="./stella-workbench.html" target="_blank">打开完整多方向工作台 ›</a>
+          </div>
+          <div class="wb-preview-box">
+            <iframe class="wb-iframe" id="wbIframe" src="./showcase/atelier-bakery.html" title="StellaUI 本地工作台预览"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 4: Core Feature 3 — Independent Blind Review (White) -->
+    <section class="screen" id="review">
+      <div class="wrap">
+        <div class="screen-head">
+          <h2>不靠自己夸自己。<br />交给独立盲审打分。</h2>
+          <p>写完代码后，交由没看过源码的独立评审者从「构图与留白、视觉层级、排版细节、任务走查」四维 10 分制挑刺，按需最多深磨 3 轮。</p>
+        </div>
+
+        <div class="review-stage">
+          <div class="stage-toolbar">
+            <div class="seg" id="roundSeg">
+              <button data-round="1" class="active">第 1 轮 · 6.6（演示）</button>
+              <button data-round="2">第 2 轮 · 8.1（演示）</button>
+              <button data-round="3">第 3 轮 · 9.2（演示）</button>
+            </div>
+            <button class="btn-outline btn-sm" id="revSquintBtn">遮字看块面</button>
+          </div>
+
+          <div class="review-grid">
+            <div class="review-panel">
+              <div class="squint-wrap" id="reviewCanvas"></div>
+            </div>
+            <aside class="review-panel" id="reviewScorePanel"></aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 5: Core Feature 4 — Legacy Renovation (Gray) -->
+    <section class="screen gray" id="renovate">
+      <div class="wrap">
+        <div class="screen-head">
+          <h2>不动旧逻辑。<br />把繁琐流程砍短。</h2>
+          <p>改老项目先锁死原有接口与校验，再按「只清噪音 → 升级单页 → 重梳流程」渐进收拢。下方为交互流程演进演示。</p>
+        </div>
+
+        <div class="reno-card">
+          <div class="stage-toolbar">
+            <div class="seg" id="renoSeg">
+              <button data-step="0">改造前</button>
+              <button data-step="1">只清噪音</button>
+              <button data-step="2">升级单页</button>
+              <button data-step="3" class="active">重梳流程</button>
+            </div>
+            <span class="stage-label">交互演示样例 · 模拟数据</span>
+          </div>
+          <div class="reno-metrics" id="renoMetrics"></div>
+          <div id="renoBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 6: Companion Skill stella-dtc-store & Showcase (White) -->
+    <section class="screen" id="showcase">
+      <div class="wrap-wide">
+        <div class="screen-head">
+          <h2>配套 Skill：stella-dtc-store。<br />跨境独立站实测案例墙。</h2>
+          <p>内置 6 大跨境视觉锚点与 4 套高转化蓝图。以下 3 套跨境独立站与 3 套日常界面均为原创虚拟演示品牌，均通过 `audit_html.py`（0 警告）与多视口实测。</p>
+          <div class="hero-actions" style="margin-top:20px;">
+            <a class="btn-outline btn-sm" href="./dtc-workbench.html" target="_blank">打开 3 套跨境站并排选稿台 ›</a>
+          </div>
+        </div>
+
+        <div class="showcase-grid">
+          <article class="sc-card featured">
+            <div class="sc-frame-wrap">
+              <iframe class="sc-frame" src="./showcase/dtc/kinetix-ergo.html" title="KINETIX 英国人体工学椅独立站" loading="lazy"></iframe>
+            </div>
+            <div class="sc-foot">
+              <div>
+                <h3>KINETIX · 拉丝金属暗房（英国工学椅 DTC）</h3>
+                <p>锚点 01 × 蓝图 A：悬浮 3 步选椅问答抽屉、K3/K7 系列切换、VS 传统办公椅 4 维对比。</p>
+              </div>
+              <div style="display:flex;gap:14px;align-items:center;">
+                <button class="btn-outline btn-sm" data-open-modal="./showcase/dtc/kinetix-ergo.html" data-title="KINETIX · 拉丝金属暗房（英国工学椅 DTC）">1280 / 390 检验</button>
+                <a class="link-chevron" style="font-size:13.5px;" href="./showcase/dtc/kinetix-ergo.html" target="_blank">新窗口 ›</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="sc-card">
+            <div class="sc-frame-wrap">
+              <iframe class="sc-frame" src="./showcase/dtc/aqualab-ro.html" title="AQUALAB 北美净水与滤芯订阅站" loading="lazy"></iframe>
+            </div>
+            <div class="sc-foot">
+              <div><h3>AQUALAB · 净水医研纯净蓝（北美净水 DTC）</h3><p>锚点 02 × 蓝图 B：水质自查 + 滤芯订阅省 10% 实时计价</p></div>
+              <div style="display:flex;gap:10px;align-items:center;">
+                <button class="btn-outline btn-sm" data-open-modal="./showcase/dtc/aqualab-ro.html" data-title="AQUALAB · 净水医研纯净蓝">检验</button>
+                <a class="link-chevron" style="font-size:13px;" href="./showcase/dtc/aqualab-ro.html" target="_blank">新窗口 ›</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="sc-card">
+            <div class="sc-frame-wrap">
+              <iframe class="sc-frame" src="./showcase/dtc/milo-atelier.html" title="MILO ATELIER 欧美情感陪伴定制站" loading="lazy"></iframe>
+            </div>
+            <div class="sc-foot">
+              <div><h3>MILO ATELIER · 暖燕麦与深焙陶土（情感定制 DTC）</h3><p>锚点 03 × 蓝图 D：手作/照护双轨叙事 + 实时工坊定制单</p></div>
+              <div style="display:flex;gap:10px;align-items:center;">
+                <button class="btn-outline btn-sm" data-open-modal="./showcase/dtc/milo-atelier.html" data-title="MILO ATELIER · 暖燕麦与深焙陶土">检验</button>
+                <a class="link-chevron" style="font-size:13px;" href="./showcase/dtc/milo-atelier.html" target="_blank">新窗口 ›</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="sc-card">
+            <div class="sc-frame-wrap">
+              <iframe class="sc-frame" src="./showcase/atelier-bakery.html" title="手作酸种面包预订" loading="lazy"></iframe>
+            </div>
+            <div class="sc-foot">
+              <div><h3>清晨窑炉 · 手作酸种面包预订</h3><p>StellaUI 实测：主推放大 + 烤炉时段与切片直选</p></div>
+              <button class="btn-outline btn-sm" data-open-modal="./showcase/atelier-bakery.html" data-title="清晨窑炉 · 面包预订">检验</button>
+            </div>
+          </article>
+
+          <article class="sc-card">
+            <div class="sc-frame-wrap">
+              <iframe class="sc-frame" src="./showcase/cinema-stub.html" title="独立艺术影院票根" loading="lazy"></iframe>
+            </div>
+            <div class="sc-foot">
+              <div><h3>雨停以后 · 影院票根</h3><p>StellaUI 实测：纸质撕票隐喻 + SVG 条形码</p></div>
+              <button class="btn-outline btn-sm" data-open-modal="./showcase/cinema-stub.html" data-title="雨停以后 · 影院票根">检验</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 7: Get / Buy + Verified Specs + Online Configurator (Gray) -->
+    <section class="screen gray" id="buy">
+      <div class="wrap">
+        <div class="screen-head">
+          <h2>获取 StellaUI。</h2>
+          <p>本地基础版已安装就绪；未确定的发布价格、支付链接与商业授权均如实标为“待补充”。</p>
+        </div>
+
+        <div class="buy-grid">
+          <div class="plan-card highlight">
+            <div>
+              <h3>StellaUI 基础版</h3>
+              <div class="plan-price">免费 <small>· 本地全局已就绪</small></div>
+              <ul class="plan-list">
+                <li>18 条去 AI 味准则 + 反线框感与摄影主角底线</li>
+                <li>`build_workbench.py` 本地选稿与眯眼看块面工作台（Python 3 零依赖）</li>
+                <li>`audit_html.py` 静态去 AI 味自动体检脚本</li>
+                <li>独立盲审协议（`blind-review.md`）与老项目三阶改造手册</li>
+                <li>公开 GitHub 一键安装命令：<span class="tbd">待补充</span></li>
+              </ul>
+            </div>
+            <div>
+              <div class="cmd-inline">
+                <code id="localCmd">请调用 ~/.agents/skills/stella-ui 设计页面，先定视觉北极星并跑独立盲审。</code>
+                <button class="btn-apple btn-sm" id="copyLocalBtn">复制指令</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="plan-card">
+            <div>
+              <h3>StellaUI Pro</h3>
+              <div class="plan-price">待补充 <small>· 价格与买断方式待补充</small></div>
+              <ul class="plan-list">
+                <li>多行业高完成度参考样板包：<span class="tbd">待补充</span></li>
+                <li>自动化真机多视口截图验收脚本：<span class="tbd">待补充</span></li>
+                <li>团队商业授权与持续更新说明：<span class="tbd">待补充</span></li>
+                <li>在线支付与发货链接：<span class="tbd">待补充</span></li>
+              </ul>
+            </div>
+            <div>
+              <button class="btn-outline" style="width:100%;" id="proWaitBtn">购买入口（待补充）</button>
+              <div id="proToast" style="font-size:12px;color:var(--ink-muted);text-align:center;margin-top:8px;min-height:18px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Verified Specs Table -->
+        <h3 id="specs" style="font-size:22px;font-weight:600;margin:0 0 16px;letter-spacing:-0.02em;">可核验参数与现状说明</h3>
+        <table class="spec-table">
+          <tbody>
+            <tr><th>当前版本与位置</th><td>StellaUI v2 · 本机路径 `~/.agents/skills/stella-ui/`（已核验存在）</td></tr>
+            <tr><th>运行依赖</th><td>`build_workbench.py` 与 `audit_html.py` 仅依赖 Python 3 标准库，无第三方包依赖（已本机实测）</td></tr>
+            <tr><th>已实测兼容宿主</th><td>Antigravity、Codex CLI `0.180.0`（均已实测调用）；Claude Code / Cursor 实机验证：<span class="tbd">待补充</span></td></tr>
+            <tr><th>静态体检实测</th><td>本站、工作台、术语卡及 6 份虚拟展品运行 `audit_html.py` 均为 PASS（0 warning）</td></tr>
+            <tr><th>Codex 实测结果</th><td>3 份跨境 DTC 独立站与 3 份日常界面样板均在 Codex 侧通过 Chrome 320–1440px 渲染与交互测试；本站首页实机截图视觉验收：<span class="tbd">待补充</span></td></tr>
+            <tr><th>线上转化 / 真实业务效果</th><td><span class="tbd">待补充</span>（无实测线上数据，不编造增长百分比或用户数）</td></tr>
+          </tbody>
+        </table>
+
+        <!-- Visual Configurator -->
+        <div class="config-card">
+          <div class="stage-toolbar">
+            <div>
+              <strong style="font-size:18px;">在线可视化配置指令</strong>
+              <span class="stage-label" style="margin-left:10px;">勾选规则后直接复制给 Agent（已选 <span id="stCount">18</span> / 18）</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-outline btn-sm" id="stPresetAll">全选 18 条</button>
+              <button class="btn-outline btn-sm" id="stPresetB2B">B 端 13 条</button>
+            </div>
+          </div>
+          <div class="config-grid">
+            <div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+                <div>
+                  <div class="stage-label" style="margin-bottom:4px;">页面目标</div>
+                  <input id="stGoal" type="text" value="产品官网首页" style="width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;" />
+                </div>
+                <div>
+                  <div class="stage-label" style="margin-bottom:4px;">圆角上限（Rule 16）</div>
+                  <div class="seg" id="radiusSeg" style="width:100%;justify-content:space-between;">
+                    <button data-r="4" style="flex:1;">4px</button>
+                    <button data-r="8" class="active" style="flex:1;">8px</button>
+                    <button data-r="12" style="flex:1;">12px</button>
+                  </div>
+                </div>
+              </div>
+              <div class="check-grid" id="stRuleGrid"></div>
+            </div>
+            <div>
+              <div class="stage-label" style="margin-bottom:6px;">实时预览（联动 Rule 02 / 08 / 12 / 15 / 16）</div>
+              <div id="stLiveSample" style="border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px;background:var(--bg-gray);"></div>
+              <textarea class="prompt-out" id="stPromptOut" readonly></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap;">
+                <span id="stToast" style="font-size:12.5px;color:var(--blue-link);min-height:18px;"></span>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn-outline btn-sm" id="stDownloadBtn">下载 .md</button>
+                  <button class="btn-apple btn-sm" id="stCopyBtn">复制指令</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>StellaUI v2 · 本地路径 `~/.agents/skills/stella-ui/`</span>
+      <span>本页所有未确定商业参数均已标注“待补充”</span>
+    </div>
+  </footer>
+
+  <!-- 1280 / 390 / Squint Inspection Modal -->
+  <div class="modal-backdrop" id="previewModal">
+    <div class="modal-shell">
+      <div class="modal-bar">
+        <div>
+          <strong id="modalTitle" style="font-size:14px;">作品检验</strong>
+          <span id="modalDimTag" style="margin-left:10px;font-family:var(--mono);font-size:12px;color:var(--ink-muted);">1280 px 实寸</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="seg" id="modalVpSeg">
+            <button data-vp="desktop" class="active">桌面 1280</button>
+            <button data-vp="mobile">手机 390</button>
+          </div>
+          <button class="btn-outline btn-sm" id="modalSquintBtn">眯眼看块面</button>
+          <button class="btn-outline btn-sm" id="closeModalBtn">关闭</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <iframe class="modal-iframe" id="modalIframe"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
