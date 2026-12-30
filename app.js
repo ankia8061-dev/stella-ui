@@ -427,6 +427,14 @@ const modal = document.getElementById('previewModal');
 const modalIframe = document.getElementById('modalIframe');
 const modalSquintBtn = document.getElementById('modalSquintBtn');
 let mSquint = false;
+
+function closeModal() {
+  if (!modal.classList.contains('open')) return;
+  modal.classList.remove('open');
+  modalIframe.src = 'about:blank';
+  document.body.style.overflow = '';
+}
+
 document.querySelectorAll('[data-open-modal]').forEach(btn => {
   btn.onclick = () => {
     document.getElementById('modalTitle').textContent = btn.dataset.title;
@@ -437,10 +445,12 @@ document.querySelectorAll('[data-open-modal]').forEach(btn => {
     modalSquintBtn.textContent = '眯眼看块面';
     document.querySelectorAll('#modalVpSeg button').forEach(x => x.classList.toggle('active', x.dataset.vp === 'desktop'));
     modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
   };
 });
-document.getElementById('closeModalBtn').onclick = () => { modal.classList.remove('open'); modalIframe.src = 'about:blank'; };
-modal.onclick = e => { if (e.target === modal) { modal.classList.remove('open'); modalIframe.src = 'about:blank'; } };
+document.getElementById('closeModalBtn').onclick = closeModal;
+modal.onclick = e => { if (e.target === modal) closeModal(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 document.querySelectorAll('#modalVpSeg button').forEach(b => {
   b.onclick = () => {
     document.querySelectorAll('#modalVpSeg button').forEach(x => x.classList.remove('active'));
