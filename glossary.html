@@ -250,7 +250,7 @@
         id: 'dom',
         zh: '文档对象模型',
         en: 'DOM',
-        say: '把页面里多余的嵌套盒子和废话说明节点都删干净，不要一层卡片套一层卡片。',
+        say: '把页面里多余的嵌套盒子和冗余说明节点都删干净，不要一层卡片套一层卡片。',
         defLead: '浏览器把 HTML 标签解析成的树状节点结构',
         defBody: '你看到的每一个标题、按钮、输入框和外层卡片都是 DOM 树上的节点。AI 写出的页面显得臃肿，往往是因为多包了三四层无意义 div 和冗余提示节点。',
         prereqs: [{ label: '页面标题', target: 'title-tag' }],
@@ -260,7 +260,7 @@
         visualTitle: 'DOM 嵌套变浅后，画面立刻干净',
         visualHtml: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
           <div class="diag-card">
-            <small>❌ 臃肿 DOM（4 层套娃）</small>
+            <small>❌ 臃肿 DOM（4 层嵌套）</small>
             <div style="border:1px dashed #B42318;padding:10px;border-radius:6px;font-family:var(--mono);font-size:12px;">
               div.outer-card
               <div style="border:1px dashed #B42318;padding:8px;margin-top:6px;border-radius:4px;">

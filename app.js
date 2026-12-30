@@ -1,5 +1,5 @@
 const RULES = [
-  { id: 1, title: '删掉多余说明', b2b: true, before: '表单顶部写废话、每个框上重复标签+提示、按钮下补免责说明。', after: '控件和默认选项本身能说清，就直接删掉废话。' },
+  { id: 1, title: '删掉多余说明', b2b: true, before: '表单顶部写空泛引导语，每个输入框重复标签和提示，按钮下方再附一句提交说明。', after: '控件和默认选项本身已经足够清楚时，直接删掉多余说明。' },
   { id: 2, title: '删掉标题小标签', b2b: true, before: '标题上方硬塞彩色胶囊，下面再凑一行无意义英文副标。', after: '直接上主标题和一句实打实的卖点规格。' },
   { id: 3, title: '让布局表达关系', b2b: true, before: '把淘汰赛 3 场比赛平铺成 3 行一样的比分卡片。', after: '直接画成晋级对阵树，一眼看懂胜负路径。' },
   { id: 4, title: '能用图就别用字', b2b: false, before: '4 步纯文字写找车指引，读完还是晕。', after: '一张极简平面路径图直接标出电梯与目标车位。' },
@@ -385,7 +385,7 @@ function renderStudio() {
   const goal = document.getElementById('stGoal').value.trim() || '产品官网首页';
   const picked = RULES.filter(r => stState.checked.has(r.id));
   document.getElementById('stPromptOut').value = [
-    `请使用 ~/.agents/skills/stella-ui（StellaUI v2）设计「${goal}」：`,
+    `请使用 ~/.agents/skills/stella-ui（StellaUI v3）设计「${goal}」：`,
     ...(rOn ? [`- 圆角上限：${stState.radius}px`] : []),
     `- 执行以下 ${picked.length} 条去 AI 味规则：`,
     ...picked.map(r => `  ${String(r.id).padStart(2, '0')}. ${r.title}`),

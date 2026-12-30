@@ -189,9 +189,9 @@
     const CASES = [
       {
         id: 'form',
-        label: '01 去废话 + 去框套框',
+        label: '01 删多余说明 + 去多层嵌套',
         rule: 'Rule 01 · Rule 08',
-        why: '删掉了外层无用包装 div、内部套娃卡片、以及 3 段自言自语的说明文案；改用原生 <form> 与 aria-label，DOM 深度从 4 层压到 2 层。',
+        why: '删掉了外层无用包装 div、内部嵌套卡片和 3 段重复的说明文案；改用原生 <form> 与 aria-label，DOM 深度从 4 层压到 2 层。',
         beforeHtml: `<div class="w-card">
   <div style="font-size:18px;font-weight:600;">寄快递</div>
   <p style="margin:4px 0 0;font-size:11.5px;color:#6E6E73;">填写以下信息，即可轻松完成寄件</p>
